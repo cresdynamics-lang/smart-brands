@@ -1,0 +1,3985 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Brands — Sales Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --bg: #F5F3F0;
+            --surface: #FFFFFF;
+            --surface-2: #EFEAE4;
+            --surface-3: #E3DCD3;
+            --ink: #221A12;
+            --ink-soft: #5C4E40;
+            --ink-faint: #9A8B7A;
+            --line: #E4DBD0;
+            --line-2: #D2C6B7;
+            --brand: #C2540C;
+            --brand-deep: #5C2A0A;
+            --brand-mid: #DB7328;
+            --brand-soft: #FBEADD;
+            --amber: #BF7C20;
+            --amber-soft: #FBF0DC;
+            --amber-dark: #7A4E0D;
+            --red: #B03B24;
+            --red-soft: #FAE5DF;
+            --red-dark: #7A2114;
+            --green: #2A6540;
+            --green-soft: #E2EFDE;
+            --green-dark: #1A4229;
+            --blue: #2558A0;
+            --blue-soft: #E3EBF8;
+            --blue-dark: #16367A;
+            --purple: #6644A8;
+            --purple-soft: #EDE9FA;
+            --teal: #1E7E6E;
+            --teal-soft: #E1F3F0;
+            --r: 10px;
+            --r-sm: 7px;
+            --r-lg: 14px;
+            --sh: 0 1px 3px rgba(35, 20, 10, .05), 0 6px 20px rgba(35, 20, 10, .05);
+            --sh-md: 0 4px 12px rgba(35, 20, 10, .10), 0 1px 3px rgba(35, 20, 10, .06);
+            --sh-lg: 0 8px 32px rgba(35, 20, 10, .14), 0 2px 6px rgba(35, 20, 10, .07);
+            --font: 'Inter', sans-serif;
+            --font-d: 'Space Grotesk', sans-serif;
+            --font-m: 'JetBrains Mono', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--ink);
+            -webkit-font-smoothing: antialiased;
+            font-size: 13.5px;
+            overflow-x: hidden;
+        }
+
+        button {
+            cursor: pointer;
+            font-family: var(--font);
+        }
+
+        ::selection {
+            background: var(--brand);
+            color: #fff;
+        }
+
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--line-2);
+            border-radius: 10px;
+        }
+
+        .app {
+            display: grid;
+            grid-template-columns: 240px 1fr;
+            min-height: 100vh;
+            transition: margin-right .32s cubic-bezier(.4, 0, .2, 1);
+        }
+
+        .sb {
+            background: var(--brand-deep);
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            overflow-y: auto;
+        }
+
+        .sb-top {
+            padding: 20px 16px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, .08);
+        }
+
+        .sb-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sb-logo .box {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #F2A65A, var(--brand-mid));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-d);
+            font-weight: 700;
+            color: #fff;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        .sb-logo .brand-name {
+            font-family: var(--font-d);
+            font-weight: 700;
+            font-size: 15px;
+            color: #FDF0E4;
+        }
+
+        .sb-logo .role-tag {
+            font-size: 10px;
+            color: #E8A870;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+
+        .sb-user {
+            margin-top: 14px;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            padding: 10px 10px;
+            background: rgba(255, 255, 255, .07);
+            border-radius: 9px;
+        }
+
+        .sb-user .av {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--brand-mid);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 11px;
+            flex-shrink: 0;
+        }
+
+        .sb-user .meta .nm {
+            font-size: 12.5px;
+            font-weight: 600;
+            color: #FDF0E4;
+        }
+
+        .sb-user .meta .rl {
+            font-size: 10px;
+            color: #D89B6E;
+        }
+
+        .sb-user .status {
+            margin-left: auto;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #4CAF50;
+            flex-shrink: 0;
+        }
+
+        .sb-section {
+            padding: 14px 14px 6px;
+            font-size: 9.5px;
+            text-transform: uppercase;
+            letter-spacing: 1.3px;
+            color: #A67750;
+            font-weight: 700;
+        }
+
+        .sb-nav {
+            padding: 0 8px;
+        }
+
+        .sb-item {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            width: 100%;
+            padding: 9px 10px;
+            border-radius: 8px;
+            background: transparent;
+            border: none;
+            color: #E3BB98;
+            font-size: 12.8px;
+            font-weight: 500;
+            text-align: left;
+            margin-bottom: 1px;
+            transition: background .15s, color .15s;
+        }
+
+        .sb-item:hover {
+            background: rgba(255, 255, 255, .08);
+            color: #FDF0E4;
+        }
+
+        .sb-item.active {
+            background: var(--brand);
+            color: #fff;
+        }
+
+        .sb-item svg {
+            width: 15px;
+            height: 15px;
+            flex-shrink: 0;
+            opacity: .8;
+        }
+
+        .sb-item.active svg {
+            opacity: 1;
+        }
+
+        .sb-item .sb-badge {
+            margin-left: auto;
+            background: var(--red);
+            color: #fff;
+            font-size: 9.5px;
+            font-weight: 700;
+            padding: 1.5px 5.5px;
+            border-radius: 20px;
+        }
+
+        .sb-item.active .sb-badge {
+            background: rgba(255, 255, 255, .25);
+        }
+
+        .sb-item .sb-dot {
+            margin-left: auto;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .sb-item .sb-dot.green {
+            background: #4CAF50;
+        }
+
+        .sb-item .sb-dot.amber {
+            background: #FF9800;
+        }
+
+        .sb-footer {
+            margin-top: auto;
+            padding: 14px 16px;
+            border-top: 1px solid rgba(255, 255, 255, .08);
+        }
+
+        .sb-footer .sync {
+            font-size: 10px;
+            color: #A67750;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .sb-footer .sync .pulse {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #4CAF50;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: .4;
+            }
+        }
+
+        .sb-footer .version {
+            font-size: 9.5px;
+            color: #6E4A2E;
+            margin-top: 6px;
+        }
+
+        .main {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .topbar {
+            background: var(--surface);
+            border-bottom: 1px solid var(--line);
+            padding: 0 26px;
+            height: 58px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .tb-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .tb-breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: var(--ink-faint);
+        }
+
+        .tb-breadcrumb .sep {
+            color: var(--line-2);
+        }
+
+        .tb-breadcrumb .current {
+            color: var(--ink);
+            font-weight: 600;
+        }
+
+        .tb-page-title {
+            font-family: var(--font-d);
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .tb-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tb-search {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: var(--surface-2);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 7px 12px;
+            font-size: 12px;
+            color: var(--ink-faint);
+            width: 220px;
+        }
+
+        .tb-search input {
+            background: none;
+            border: none;
+            outline: none;
+            font-size: 12px;
+            color: var(--ink);
+            font-family: var(--font);
+            width: 100%;
+        }
+
+        .tb-search input::placeholder {
+            color: var(--ink-faint);
+        }
+
+        .tb-action {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            border: 1px solid var(--line);
+            background: var(--surface);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--ink-soft);
+            position: relative;
+        }
+
+        .tb-action:hover {
+            background: var(--surface-2);
+        }
+
+        .tb-notif-dot {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--red);
+            border: 1.5px solid var(--surface);
+        }
+
+        .tb-date-chip {
+            font-size: 11px;
+            font-family: var(--font-m);
+            color: var(--ink-faint);
+            background: var(--surface-2);
+            padding: 5px 9px;
+            border-radius: 7px;
+            border: 1px solid var(--line);
+        }
+
+        .tb-user-chip {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 5px 10px;
+            border-radius: 8px;
+            border: 1px solid var(--line);
+            background: var(--surface);
+        }
+
+        .tb-user-chip .av {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: var(--brand-soft);
+            color: var(--brand-deep);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 10px;
+        }
+
+        .tb-user-chip .nm {
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .content {
+            flex: 1;
+            padding: 22px 26px 60px;
+            overflow-y: auto;
+        }
+
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+            animation: fadeUp .2s ease;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(5px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .page-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .page-header .ph-left h2 {
+            font-family: var(--font-d);
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .page-header .ph-left p {
+            font-size: 12px;
+            color: var(--ink-faint);
+            margin-top: 3px;
+        }
+
+        .ph-actions {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .grid {
+            display: grid;
+            gap: 14px;
+        }
+
+        .g2 {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .g3 {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .g4 {
+            grid-template-columns: repeat(4, 1fr);
+        }
+
+        .g5 {
+            grid-template-columns: repeat(5, 1fr);
+        }
+
+        .g6 {
+            grid-template-columns: repeat(6, 1fr);
+        }
+
+        .g-7-5 {
+            grid-template-columns: 7fr 5fr;
+        }
+
+        .g-8-4 {
+            grid-template-columns: 8fr 4fr;
+        }
+
+        .g-6-6 {
+            grid-template-columns: 6fr 6fr;
+        }
+
+        .mt {
+            margin-top: 14px;
+        }
+
+        .mt2 {
+            margin-top: 22px;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--r);
+            box-shadow: var(--sh);
+        }
+
+        .card-pad {
+            padding: 16px 18px;
+        }
+
+        .ch {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 14px 18px 0;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .ch h3 {
+            font-family: var(--font-d);
+            font-size: 13.5px;
+            font-weight: 600;
+        }
+
+        .ch .hint {
+            font-size: 11px;
+            color: var(--ink-faint);
+        }
+
+        .ch-actions {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .kpi {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--r);
+            padding: 14px 16px;
+            box-shadow: var(--sh);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .kpi .k-lbl {
+            font-size: 10.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            color: var(--ink-faint);
+        }
+
+        .kpi .k-val {
+            font-family: var(--font-d);
+            font-size: 23px;
+            font-weight: 700;
+            margin-top: 5px;
+            line-height: 1;
+        }
+
+        .kpi .k-sub {
+            font-size: 11px;
+            margin-top: 7px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-weight: 600;
+        }
+
+        .kpi .k-sub.up {
+            color: var(--green);
+        }
+
+        .kpi .k-sub.dn {
+            color: var(--red);
+        }
+
+        .kpi .k-sub.nt {
+            color: var(--ink-faint);
+            font-weight: 500;
+        }
+
+        .kpi .k-action {
+            margin-top: 10px;
+            font-size: 11px;
+            color: var(--brand);
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .kpi.accent {
+            background: linear-gradient(160deg, #fff 20%, var(--brand-soft));
+            border-color: var(--brand);
+        }
+
+        .kpi.warn {
+            border-left: 3px solid var(--amber);
+        }
+
+        .kpi.danger {
+            border-left: 3px solid var(--red);
+        }
+
+        .kpi.info {
+            border-left: 3px solid var(--blue);
+        }
+
+        .kpi.good {
+            border-left: 3px solid var(--green);
+        }
+
+        .btn {
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 12.5px;
+            font-weight: 600;
+            border: 1px solid transparent;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: opacity .15s, box-shadow .15s;
+        }
+
+        .btn:hover {
+            opacity: .9;
+            box-shadow: var(--sh-md);
+        }
+
+        .btn-primary {
+            background: var(--brand);
+            color: #fff;
+        }
+
+        .btn-ghost {
+            background: var(--surface);
+            color: var(--ink);
+            border-color: var(--line);
+        }
+
+        .btn-soft {
+            background: var(--brand-soft);
+            color: var(--brand-deep);
+        }
+
+        .btn-danger {
+            background: var(--red-soft);
+            color: var(--red-dark);
+        }
+
+        .btn-amber {
+            background: var(--amber-soft);
+            color: var(--amber-dark);
+        }
+
+        .btn-green {
+            background: var(--green-soft);
+            color: var(--green-dark);
+        }
+
+        .btn-blue {
+            background: var(--blue-soft);
+            color: var(--blue-dark);
+        }
+
+        .btn-icon {
+            width: 32px;
+            height: 32px;
+            padding: 0;
+            border-radius: 7px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .link-btn {
+            font-size: 11.5px;
+            color: var(--brand);
+            font-weight: 700;
+            cursor: pointer;
+            background: none;
+            border: none;
+            padding: 0;
+        }
+
+        .link-btn:hover {
+            text-decoration: underline;
+        }
+
+        .pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-size: 10.5px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .pill::before {
+            content: '';
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .pill.green {
+            background: var(--green-soft);
+            color: var(--green);
+        }
+
+        .pill.amber {
+            background: var(--amber-soft);
+            color: var(--amber-dark);
+        }
+
+        .pill.red {
+            background: var(--red-soft);
+            color: var(--red-dark);
+        }
+
+        .pill.blue {
+            background: var(--blue-soft);
+            color: var(--blue-dark);
+        }
+
+        .pill.grey {
+            background: var(--surface-2);
+            color: var(--ink-soft);
+        }
+
+        .pill.purple {
+            background: var(--purple-soft);
+            color: var(--purple);
+        }
+
+        .pill.teal {
+            background: var(--teal-soft);
+            color: var(--teal);
+        }
+
+        .pill.orange {
+            background: var(--brand-soft);
+            color: var(--brand-deep);
+        }
+
+        .tw {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12.5px;
+        }
+
+        th {
+            text-align: left;
+            padding: 9px 10px;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            color: var(--ink-faint);
+            border-bottom: 1px solid var(--line);
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 10px 10px;
+            border-bottom: 1px solid var(--line);
+            vertical-align: middle;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tbody tr:hover {
+            background: var(--surface-2);
+        }
+
+        .ts {
+            font-weight: 700;
+        }
+
+        .tm {
+            font-family: var(--font-m);
+            font-size: 11.5px;
+            color: var(--ink-soft);
+        }
+
+        .ta {
+            text-align: right;
+        }
+
+        .al-row {
+            display: flex;
+            gap: 10px;
+            padding: 10px 18px;
+            border-bottom: 1px solid var(--line);
+            align-items: flex-start;
+        }
+
+        .al-row:last-child {
+            border-bottom: none;
+        }
+
+        .al-ic {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .al-ic.r {
+            background: var(--red-soft);
+            color: var(--red-dark);
+        }
+
+        .al-ic.a {
+            background: var(--amber-soft);
+            color: var(--amber-dark);
+        }
+
+        .al-ic.b {
+            background: var(--blue-soft);
+            color: var(--blue-dark);
+        }
+
+        .al-ic.g {
+            background: var(--green-soft);
+            color: var(--green);
+        }
+
+        .al-ic.p {
+            background: var(--purple-soft);
+            color: var(--purple);
+        }
+
+        .al-ic.o {
+            background: var(--brand-soft);
+            color: var(--brand-deep);
+        }
+
+        .al-row .al-body {
+            flex: 1;
+        }
+
+        .al-row .al-t {
+            font-size: 12.5px;
+            font-weight: 600;
+        }
+
+        .al-row .al-s {
+            font-size: 11px;
+            color: var(--ink-faint);
+            margin-top: 2px;
+        }
+
+        .al-row .al-actions {
+            display: flex;
+            gap: 5px;
+            margin-top: 6px;
+            flex-wrap: wrap;
+        }
+
+        .feed-row {
+            display: flex;
+            gap: 10px;
+            padding: 11px 18px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .feed-row:last-child {
+            border-bottom: none;
+        }
+
+        .feed-av {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 700;
+            flex-shrink: 0;
+            color: #fff;
+        }
+
+        .feed-t {
+            font-size: 12.5px;
+            line-height: 1.45;
+        }
+
+        .feed-s {
+            font-size: 11px;
+            color: var(--ink-faint);
+            margin-top: 2px;
+        }
+
+        .pbar {
+            height: 5px;
+            background: var(--surface-2);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .pbar span {
+            display: block;
+            height: 100%;
+            background: var(--brand);
+            border-radius: 10px;
+        }
+
+        .pbar.warn span {
+            background: var(--amber);
+        }
+
+        .pbar.danger span {
+            background: var(--red);
+        }
+
+        .pbar.good span {
+            background: var(--green);
+        }
+
+        .cb {
+            padding: 12px 18px 16px;
+        }
+
+        .stabs {
+            display: flex;
+            gap: 3px;
+            background: var(--surface-2);
+            padding: 3px;
+            border-radius: 9px;
+            width: max-content;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .stab {
+            padding: 6.5px 13px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--ink-soft);
+            cursor: pointer;
+            background: transparent;
+            border: none;
+            transition: all .15s;
+        }
+
+        .stab.on {
+            background: var(--surface);
+            color: var(--ink);
+            box-shadow: var(--sh);
+        }
+
+        .stab:hover:not(.on) {
+            color: var(--ink);
+        }
+
+        /* ── SIDE PANEL (right-side, pushes content) ── */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            right: 0;
+            height: 100vh;
+            width: 480px;
+            max-width: 94vw;
+            z-index: 1000;
+            pointer-events: none;
+            transform: translateX(100%);
+            transition: transform .32s cubic-bezier(.4, 0, .2, 1);
+        }
+
+        .modal-overlay.open {
+            pointer-events: auto;
+            transform: translateX(0);
+        }
+
+        .modal {
+            background: var(--surface);
+            border-radius: 0;
+            box-shadow: -10px 0 32px rgba(35, 20, 10, .14), -2px 0 6px rgba(35, 20, 10, .07);
+            width: 100%;
+            height: 100vh;
+            max-width: none;
+            max-height: none;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            border-left: 1px solid var(--line);
+        }
+
+        .modal.wide,
+        .modal.narrow {
+            max-width: none;
+            width: 100%;
+        }
+
+        .modal-head {
+            padding: 18px 22px 14px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-shrink: 0;
+            border-bottom: 1px solid var(--line);
+            position: sticky;
+            top: 0;
+            background: var(--surface);
+            z-index: 2;
+        }
+
+        .modal-head h3 {
+            font-family: var(--font-d);
+            font-size: 16px;
+            font-weight: 700;
+        }
+
+        .modal-close {
+            width: 30px;
+            height: 30px;
+            border-radius: 7px;
+            border: 1px solid var(--line);
+            background: var(--surface);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--ink-soft);
+            flex-shrink: 0;
+        }
+
+        .modal-body {
+            padding: 16px 22px;
+            flex: 1;
+        }
+
+        .modal-footer {
+            padding: 12px 22px 18px;
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+            border-top: 1px solid var(--line);
+            flex-wrap: wrap;
+            flex-shrink: 0;
+            position: sticky;
+            bottom: 0;
+            background: var(--surface);
+        }
+
+        @media(max-width:900px) {
+            .modal-overlay {
+                width: 100vw !important;
+                max-width: 100vw;
+            }
+
+            .app {
+                margin-right: 0 !important;
+            }
+        }
+
+        .form-row {
+            margin-bottom: 14px;
+        }
+
+        .form-row label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .3px;
+            color: var(--ink-soft);
+            margin-bottom: 5px;
+        }
+
+        .form-row input,
+        .form-row select,
+        .form-row textarea {
+            width: 100%;
+            padding: 9px 11px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            font-size: 13px;
+            font-family: var(--font);
+            color: var(--ink);
+            outline: none;
+            background: var(--surface);
+            transition: border .15s;
+        }
+
+        .form-row input:focus,
+        .form-row select:focus,
+        .form-row textarea:focus {
+            border-color: var(--brand);
+        }
+
+        .form-row textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .toast-container {
+            position: fixed;
+            bottom: 22px;
+            right: 22px;
+            z-index: 2000;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .toast {
+            background: var(--ink);
+            color: #fff;
+            padding: 11px 16px;
+            border-radius: 10px;
+            font-size: 12.5px;
+            box-shadow: var(--sh-lg);
+            min-width: 260px;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            animation: toastIn .25s ease;
+        }
+
+        @keyframes toastIn {
+            from {
+                transform: translateX(30px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .toast.green {
+            background: var(--green-dark);
+        }
+
+        .toast.red {
+            background: var(--red-dark);
+        }
+
+        .toast.amber {
+            background: var(--amber-dark);
+        }
+
+        .toast.blue {
+            background: var(--brand-deep);
+        }
+
+        .toast .t-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            background: rgba(255, 255, 255, .15);
+        }
+
+        .notif-panel {
+            position: absolute;
+            top: 52px;
+            right: 0;
+            width: 340px;
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--r-lg);
+            box-shadow: var(--sh-lg);
+            z-index: 300;
+            display: none;
+        }
+
+        .notif-panel.open {
+            display: block;
+            animation: fadeUp .2s ease;
+        }
+
+        .np-head {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--line);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .np-head h4 {
+            font-family: var(--font-d);
+            font-size: 13.5px;
+            font-weight: 700;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--line);
+            font-size: 12.5px;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-row .ik {
+            color: var(--ink-faint);
+        }
+
+        .info-row .iv {
+            font-weight: 600;
+        }
+
+        .demo-ribbon {
+            background: var(--brand-deep);
+            color: #E8A870;
+            font-size: 10.5px;
+            text-align: center;
+            padding: 5px;
+            letter-spacing: .3px;
+        }
+
+        .demo-ribbon b {
+            color: #fff;
+        }
+
+        .sdiv {
+            font-size: 10.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .7px;
+            color: var(--ink-faint);
+            margin: 18px 0 10px;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .sdiv::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--line);
+        }
+
+        .qa-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 10px;
+        }
+
+        .qa-item {
+            border: 1px solid var(--line);
+            border-radius: var(--r);
+            padding: 14px 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: all .15s;
+            background: var(--surface);
+        }
+
+        .qa-item:hover {
+            border-color: var(--brand);
+            background: var(--brand-soft);
+            box-shadow: var(--sh);
+        }
+
+        .qa-item .qi-icon {
+            font-size: 22px;
+            margin-bottom: 8px;
+        }
+
+        .qa-item .qi-label {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: var(--ink);
+        }
+
+        .qa-item .qi-sub {
+            font-size: 10px;
+            color: var(--ink-faint);
+            margin-top: 3px;
+        }
+
+        .digest-card {
+            border: 1px solid var(--line);
+            border-radius: var(--r);
+            padding: 14px 16px;
+            margin-bottom: 10px;
+            background: var(--surface);
+            transition: box-shadow .15s;
+            cursor: pointer;
+        }
+
+        .digest-card:hover {
+            box-shadow: var(--sh-md);
+        }
+
+        .digest-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .digest-tag {
+            font-size: 9.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .8px;
+            padding: 3px 7px;
+            border-radius: 20px;
+            white-space: nowrap;
+        }
+
+        .digest-tag.oppty {
+            background: var(--green-soft);
+            color: var(--green-dark);
+        }
+
+        .digest-tag.risk {
+            background: var(--red-soft);
+            color: var(--red-dark);
+        }
+
+        .digest-tag.stock {
+            background: var(--amber-soft);
+            color: var(--amber-dark);
+        }
+
+        .digest-tag.target {
+            background: var(--blue-soft);
+            color: var(--blue-dark);
+        }
+
+        .digest-title {
+            font-size: 13.5px;
+            font-weight: 700;
+            margin: 7px 0 5px;
+        }
+
+        .digest-body {
+            font-size: 12.5px;
+            color: var(--ink-soft);
+            line-height: 1.55;
+        }
+
+        .digest-actions {
+            display: flex;
+            gap: 6px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .digest-meta {
+            font-size: 10.5px;
+            color: var(--ink-faint);
+            margin-top: 6px;
+        }
+
+        .email-item {
+            display: flex;
+            gap: 10px;
+            padding: 11px 18px;
+            border-bottom: 1px solid var(--line);
+            cursor: pointer;
+            transition: background .12s;
+        }
+
+        .email-item:hover {
+            background: var(--surface-2);
+        }
+
+        .email-item.unread .em-from {
+            font-weight: 700;
+        }
+
+        .email-item .em-av {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+            font-weight: 700;
+            flex-shrink: 0;
+            color: #fff;
+        }
+
+        .email-item .em-from {
+            font-size: 12.5px;
+        }
+
+        .email-item .em-subj {
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 2px;
+        }
+
+        .email-item .em-preview {
+            font-size: 11.3px;
+            color: var(--ink-faint);
+        }
+
+        .email-item .em-time {
+            font-size: 10.5px;
+            color: var(--ink-faint);
+            white-space: nowrap;
+            margin-left: auto;
+        }
+
+        .section-tag {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .7px;
+            color: var(--ink-faint);
+            margin-bottom: 6px;
+        }
+
+        .cal-strip {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding: 4px 0 8px;
+        }
+
+        .cal-day {
+            min-width: 56px;
+            border: 1px solid var(--line);
+            border-radius: 9px;
+            padding: 9px 6px;
+            text-align: center;
+            cursor: pointer;
+            transition: all .15s;
+        }
+
+        .cal-day.today {
+            border-color: var(--brand);
+            background: var(--brand-soft);
+        }
+
+        .cal-day.has-event {
+            border-color: var(--amber);
+        }
+
+        .cal-day .cd-dow {
+            font-size: 9.5px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--ink-faint);
+        }
+
+        .cal-day .cd-num {
+            font-family: var(--font-d);
+            font-size: 18px;
+            font-weight: 700;
+            margin: 3px 0;
+        }
+
+        .cal-day .cd-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--amber);
+            margin: 0 auto;
+        }
+
+        .cal-day.today .cd-dow,
+        .cal-day.today .cd-num {
+            color: var(--brand-deep);
+        }
+
+        .cal-event {
+            display: flex;
+            gap: 9px;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--line);
+            align-items: flex-start;
+        }
+
+        .cal-event:last-child {
+            border-bottom: none;
+        }
+
+        .cal-event .ce-time {
+            font-family: var(--font-m);
+            font-size: 10.5px;
+            color: var(--ink-faint);
+            width: 60px;
+            flex-shrink: 0;
+            padding-top: 2px;
+        }
+
+        .cal-event .ce-bar {
+            width: 3px;
+            border-radius: 3px;
+            flex-shrink: 0;
+            align-self: stretch;
+        }
+
+        .cal-event .ce-t {
+            font-size: 12.5px;
+            font-weight: 700;
+        }
+
+        .cal-event .ce-s {
+            font-size: 11px;
+            color: var(--ink-faint);
+        }
+
+        .stepper {
+            display: flex;
+            align-items: center;
+            gap: 0;
+            margin-bottom: 18px;
+        }
+
+        .step {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .step .sc {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--surface-2);
+            color: var(--ink-faint);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .step.done .sc {
+            background: var(--green);
+            color: #fff;
+        }
+
+        .step.active .sc {
+            background: var(--brand);
+            color: #fff;
+        }
+
+        .step .sl {
+            font-size: 11.5px;
+            color: var(--ink-faint);
+            font-weight: 600;
+        }
+
+        .step.active .sl,
+        .step.done .sl {
+            color: var(--ink);
+        }
+
+        .step .sline {
+            flex: 1;
+            height: 1px;
+            background: var(--line);
+            margin: 0 6px;
+        }
+
+        .prod-card {
+            border: 1px solid var(--line);
+            border-radius: var(--r);
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            cursor: pointer;
+            transition: all .15s;
+        }
+
+        .prod-card:hover {
+            border-color: var(--brand);
+            box-shadow: var(--sh-md);
+        }
+
+        .prod-thumb {
+            width: 100%;
+            height: 64px;
+            border-radius: 8px;
+            background: var(--surface-2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+        }
+
+        .prod-name {
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .prod-price {
+            font-size: 11.5px;
+            color: var(--ink-faint);
+            font-family: var(--font-m);
+        }
+
+        .cart-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 9px 0;
+            border-bottom: 1px solid var(--line);
+            font-size: 12.5px;
+        }
+
+        .cart-row:last-child {
+            border-bottom: none;
+        }
+
+        .leaderboard-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .leaderboard-row:last-child {
+            border-bottom: none;
+        }
+
+        .lb-rank {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--surface-2);
+            color: var(--ink-soft);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10.5px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .lb-rank.gold {
+            background: #F2C14E;
+            color: #5C3D00;
+        }
+
+        .lb-rank.silver {
+            background: #D9D9D9;
+            color: #4A4A4A;
+        }
+
+        .lb-rank.bronze {
+            background: #DDA15E;
+            color: #4A2E0F;
+        }
+
+        @media(max-width:1100px) {
+
+            .g4,
+            .g6 {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .g5 {
+                grid-template-columns: repeat(3, 1fr);
+            }
+
+            .g-7-5,
+            .g-8-4 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media(max-width:800px) {
+            .app {
+                grid-template-columns: 1fr;
+            }
+
+            .sb {
+                position: relative;
+                height: auto;
+            }
+
+            .g3,
+            .g2,
+            .g-6-6 {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="demo-ribbon"><b>PRODUCT DEMO</b> — Smart Brands Operations Platform · Sales Dashboard · Cres Dynamics
+        Ltd · <b>all data is illustrative</b></div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ═══════ NOTIFICATION PANEL ═══════ -->
+    <div class="notif-panel" id="notifPanel">
+        <div class="np-head">
+            <h4>Notifications</h4><button class="btn btn-ghost btn-icon" onclick="closeNotif()"><svg width="12"
+                    height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <path d="M18 6L6 18M6 6l12 12" />
+                </svg></button>
+        </div>
+        <div>
+            <div class="al-row">
+                <div class="al-ic r">!</div>
+                <div class="al-body">
+                    <div class="al-t">Greenview Wholesalers still blocked — order ORD-2026-1937 pending</div>
+                    <div class="al-s">Credit control · 12 min ago</div>
+                </div>
+            </div>
+            <div class="al-row">
+                <div class="al-ic g">✓</div>
+                <div class="al-body">
+                    <div class="al-t">QuickStop Nakuru CBD order ORD-2026-1936 dispatched</div>
+                    <div class="al-s">Order tracking · 34 min ago</div>
+                </div>
+            </div>
+            <div class="al-row">
+                <div class="al-ic a">📦</div>
+                <div class="al-body">
+                    <div class="al-t">Coca-Cola 500ml critically low — may affect pending orders</div>
+                    <div class="al-s">Product catalog · 51 min ago</div>
+                </div>
+            </div>
+            <div class="al-row">
+                <div class="al-ic p">✅</div>
+                <div class="al-body">
+                    <div class="al-t">Naivas credit increase — CFO recommended, awaiting Director</div>
+                    <div class="al-s">Credit requests · 1 hr ago</div>
+                </div>
+            </div>
+            <div class="al-row">
+                <div class="al-ic o">🎯</div>
+                <div class="al-body">
+                    <div class="al-t">You're 87% to monthly target — KES 710K to go</div>
+                    <div class="al-s">Performance · today</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════
+     SIDE PANELS
+═══════════════════════════════════════════════ -->
+
+    <!-- Panel: New Order -->
+    <div class="modal-overlay" id="panel-new-order">
+        <div class="modal wide">
+            <div class="modal-head">
+                <h3>New order</h3><button class="modal-close" onclick="closeModal('panel-new-order')"><svg width="12"
+                        height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <path d="M18 6L6 18M6 6l12 12" />
+                    </svg></button>
+            </div>
+            <div class="modal-body">
+                <div class="stepper">
+                    <div class="step done">
+                        <div class="sc">✓</div>
+                        <div class="sl">Customer</div>
+                    </div>
+                    <div class="sline"></div>
+                    <div class="step active">
+                        <div class="sc">2</div>
+                        <div class="sl">Add products</div>
+                    </div>
+                    <div class="sline"></div>
+                    <div class="step">
+                        <div class="sc">3</div>
+                        <div class="sl">Review & credit check</div>
+                    </div>
+                </div>
+                <div class="form-row"><label>Customer</label><select>
+                        <option>Naivas Westgate — KES 580K credit available</option>
+                        <option>QuickStop Nakuru CBD — KES 345K credit available</option>
+                        <option>Eldoret Retail Hub — KES 302K credit available</option>
+                        <option>Greenview Wholesalers — ⚠ blocked, over limit</option>
+                    </select></div>
+                <div class="sdiv">Add products</div>
+                <div class="grid g4" style="margin-bottom:14px;">
+                    <div class="prod-card" onclick="showToast('Coca-Cola 500ml ×24pk added to cart.','green')">
+                        <div class="prod-thumb">🥤</div>
+                        <div class="prod-name">Coca-Cola 500ml ×24pk</div>
+                        <div class="prod-price">KES 1,800 · <span style="color:var(--red-dark);">142 in stock</span>
+                        </div>
+                    </div>
+                    <div class="prod-card" onclick="showToast('Brookside Milk 500ml added to cart.','green')">
+                        <div class="prod-thumb">🥛</div>
+                        <div class="prod-name">Brookside Milk 500ml</div>
+                        <div class="prod-price">KES 550 · 890 in stock</div>
+                    </div>
+                    <div class="prod-card" onclick="showToast('Bidco Cooking Oil 2L added to cart.','green')">
+                        <div class="prod-thumb">🛢️</div>
+                        <div class="prod-name">Bidco Cooking Oil 2L</div>
+                        <div class="prod-price">KES 420 · <span style="color:var(--amber-dark);">310 in stock</span>
+                        </div>
+                    </div>
+                    <div class="prod-card" onclick="showToast('Tropikal Juice 1L added to cart.','green')">
+                        <div class="prod-thumb">🧃</div>
+                        <div class="prod-name">Tropikal Juice 1L</div>
+                        <div class="prod-price">KES 835 · 600 in stock</div>
+                    </div>
+                </div>
+                <div class="sdiv">Cart (4 items)</div>
+                <div class="cart-row"><span style="flex:1;">Coca-Cola 500ml ×24pk</span><input type="number" value="120"
+                        style="width:60px;padding:5px;border:1px solid var(--line);border-radius:6px;font-size:12px;"><span
+                        class="tm" style="width:100px;text-align:right;">KES 216,000</span></div>
+                <div class="cart-row"><span style="flex:1;">Brookside Milk 500ml</span><input type="number" value="240"
+                        style="width:60px;padding:5px;border:1px solid var(--line);border-radius:6px;font-size:12px;"><span
+                        class="tm" style="width:100px;text-align:right;">KES 132,000</span></div>
+                <div class="cart-row"><span style="flex:1;">Bidco Cooking Oil 2L</span><input type="number" value="60"
+                        style="width:60px;padding:5px;border:1px solid var(--line);border-radius:6px;font-size:12px;"><span
+                        class="tm" style="width:100px;text-align:right;">KES 25,200</span></div>
+                <div class="cart-row"><span style="flex:1;">Tropikal Juice 1L</span><input type="number" value="300"
+                        style="width:60px;padding:5px;border:1px solid var(--line);border-radius:6px;font-size:12px;"><span
+                        class="tm" style="width:100px;text-align:right;">KES 250,800</span></div>
+                <div
+                    style="background:var(--brand-soft);border-radius:var(--r);padding:12px 14px;margin-top:12px;font-size:12.5px;color:var(--brand-deep);display:flex;justify-content:space-between;">
+                    <span>Subtotal: <b>KES 624,000</b></span><span>VAT (16%): <b>KES 99,840</b></span><span>Total:
+                        <b>KES 723,840</b></span>
+                </div>
+                <div
+                    style="background:var(--green-soft);border-radius:var(--r);padding:10px 14px;margin-top:10px;font-size:12px;color:var(--green-dark);">
+                    ✓ Within credit limit — Naivas Westgate has KES 580,000 available before this order, order total
+                    fits.</div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="closeModal('panel-new-order')">Save as draft</button>
+                <button class="btn btn-primary"
+                    onclick="closeModal('panel-new-order');showToast('Order ORD-2026-1941 submitted. Credit check passed. Awaiting warehouse dispatch.','green')">Submit
+                    order ✓</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Panel: Order Detail -->
+    <div class="modal-overlay" id="panel-order-detail">
+        <div class="modal wide">
+            <div class="modal-head">
+                <h3>Order ORD-2026-1934</h3><button class="modal-close" onclick="closeModal('panel-order-detail')"><svg
+                        width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <path d="M18 6L6 18M6 6l12 12" />
+                    </svg></button>
+            </div>
+            <div class="modal-body">
+                <div class="grid g-6-6">
+                    <div>
+                        <div class="info-row"><span class="ik">Customer</span><span class="iv">Naivas Westgate</span>
+                        </div>
+                        <div class="info-row"><span class="ik">Order date</span><span class="iv">30 Jun 2026,
+                                07:42</span></div>
+                        <div class="info-row"><span class="ik">Status</span><span class="iv"><span
+                                    class="pill blue">Dispatch ready</span></span></div>
+                    </div>
+                    <div>
+                        <div class="info-row"><span class="ik">Credit check</span><span class="iv"><span
+                                    class="pill green">Approved</span></span></div>
+                        <div class="info-row"><span class="ik">Order total</span><span class="iv tm">KES 723,840</span>
+                        </div>
+                        <div class="info-row"><span class="ik">Commission (2.5%)</span><span class="iv tm"
+                                style="color:var(--brand);">KES 18,096</span></div>
+                    </div>
+                </div>
+                <div class="sdiv">Line items</div>
+                <div class="tw">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>SKU</th>
+                                <th>Product</th>
+                                <th>Qty</th>
+                                <th>Unit price</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="tm">CC-500ML</td>
+                                <td class="ts">Coca-Cola 500ml ×24pk</td>
+                                <td>120</td>
+                                <td class="tm">KES 1,800</td>
+                                <td class="tm">KES 216,000</td>
+                            </tr>
+                            <tr>
+                                <td class="tm">BM-500ML</td>
+                                <td class="ts">Brookside Milk 500ml</td>
+                                <td>240</td>
+                                <td class="tm">KES 550</td>
+                                <td class="tm">KES 132,000</td>
+                            </tr>
+                            <tr>
+                                <td class="tm">BO-2L</td>
+                                <td class="ts">Bidco Cooking Oil 2L</td>
+                                <td>60</td>
+                                <td class="tm">KES 420</td>
+                                <td class="tm">KES 25,200</td>
+                            </tr>
+                            <tr>
+                                <td class="tm">TJ-1L</td>
+                                <td class="ts">Tropikal Juice 1L</td>
+                                <td>300</td>
+                                <td class="tm">KES 835</td>
+                                <td class="tm">KES 250,800</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="sdiv">Timeline</div>
+                <div style="font-size:12.5px;line-height:2;color:var(--ink-soft);">
+                    <b style="color:var(--ink);">07:42</b> — Order created by you &nbsp;·&nbsp; <b
+                        style="color:var(--ink);">07:44</b> — Credit check passed (KES 1.42M / 2.0M) &nbsp;·&nbsp; <b
+                        style="color:var(--ink);">07:45</b> — Dispatch note DN-1934 generated &nbsp;·&nbsp; <b
+                        style="color:var(--brand);">Awaiting warehouse pick & pack</b>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="closeModal('panel-order-detail')">Close</button>
+                <button class="btn btn-danger"
+                    onclick="closeModal('panel-order-detail');openModal('panel-cancel-order')">Cancel order</button>
+                <button class="btn btn-primary"
+                    onclick="closeModal('panel-order-detail');showToast('Customer notified: order confirmed, dispatch in progress.','green')">Notify
+                    customer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Panel: Cancel order -->
+    <div class="modal-overlay" id="panel-cancel-order">
+        <div class="modal">
+            <div class="modal-head">
+                <h3>Cancel order ORD-2026-1934</h3><button class="modal-close"
+                    onclick="closeModal('panel-cancel-order')"><svg width="12" height="12" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2.5">
+                        <path d="M18 6L6 18M6 6l12 12" />
+                    </svg></button>
+            </div>
+            <div class="modal-body">
+                <div
+                    style="background:var(--amber-soft);border-radius:var(--r);padding:12px 14px;margin-bottom:14px;font-size:12.5px;color:var(--amber-dark);">
+                    This order has not yet been picked by the warehouse — cancellation is safe with no dispatch reversal
+                    needed.</div>
+                <div class="form-row"><label>Reason for cancellation</label><select>
+                        <option>Customer requested cancellation</option>
+                        <option>Pricing error — will re-raise</option>
+                        <option>Duplicate order entry</option>
+                        <option>Stock no longer available</option>
+                        <option>Other</option>
+                    </select></div>
+                <div class="form-row"><label>Notes</label><textarea placeholder="Add context…"></textarea></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="closeModal('panel-cancel-order')">Back</button>
+                <button class="btn btn-danger"
+                    onclick="closeModal('panel-cancel-order');showToast('Order ORD-2026-1934 cancelled. Customer notified.','red')">Confirm
+                    cancellation</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Panel: Customer Profile -->
+    <div class="modal-overlay" id="panel-customer-profile">
+        <div class="modal wide">
+            <div class="modal-head">
+                <h3>Naivas Westgate</h3><button class="modal-close" onclick="closeModal('panel-customer-profile')"><svg
+                        width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <path d="M18 6L6 18M6 6l12 12" />
+                    </svg></button>
+            </div>
+            <div class="modal-body">
+                <div class="grid g-6-6">
+                    <div>
+                        <div class="info-row"><span class="ik">Region</span><span class="iv">Nairobi — Westlands</span>
+                        </div>
+                        <div class="info-row"><span class="ik">Contact</span><span class="iv">Grace Muthoni, Procurement
+                                Mgr</span></div>
+                        <div class="info-row"><span class="ik">Phone</span><span class="iv tm">+254 722 XXX 441</span>
+                        </div>
+                        <div class="info-row"><span class="ik">Payment terms</span><span class="iv">Net 30</span></div>
+                    </div>
+                    <div>
+                        <div class="info-row"><span class="ik">Credit limit</span><span class="iv tm">KES
+                                2,000,000</span></div>
+                        <div class="info-row"><span class="ik">Outstanding</span><span class="iv tm">KES 1,420,000
+                                (71%)</span></div>
+                        <div class="info-row"><span class="ik">DSO</span><span class="iv"
+                                style="color:var(--green-dark);font-weight:700;">28 days (excellent)</span></div>
+                        <div class="info-row"><span class="ik">Account status</span><span class="iv"><span
+                                    class="pill green">Active — good standing</span></span></div>
+                    </div>
+                </div>
+                <div class="sdiv">Revenue this year</div>
+                <div class="cb"><canvas id="chCustomerHistory" height="160"></canvas></div>
+                <div class="sdiv">Recent orders</div>
+                <div class="tw">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Order #</th>
+                                <th>Date</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="tm">ORD-2026-1934</td>
+                                <td>Jun 30</td>
+                                <td class="tm">KES 723,840</td>
+                                <td><span class="pill blue">Dispatch ready</span></td>
+                            </tr>
+                            <tr>
+                                <td class="tm">ORD-2026-1902</td>
+                                <td>Jun 24</td>
+                                <td class="tm">KES 612,100</td>
+                                <td><span class="pill teal">Delivered</span></td>
+                            </tr>
+                            <tr>
+                                <td class="tm">ORD-2026-1877</td>
+                                <td>Jun 18</td>
+                                <td class="tm">KES 588,900</td>
+                                <td><span class="pill teal">Delivered</span></td>
+                            </tr>
+                            <tr>
+                                <td class="tm">ORD-2026-1834</td>
+                                <td>Jun 10</td>
+                                <td class="tm">KES 501,200</td>
+                                <td><span class="pill teal">Delivered</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="sdiv">Notes</div>
+                <p
+                    style="font-size:12.5px;color:var(--ink-soft);line-height:1.6;padding:10px;background:var(--surface-2);border-radius:8px;">
+                    Reliable payer, always pays within 30 days. Grace prefers deliveries before 10am. Interested in
+                    expanding Tropikal Juice range — flagged as upsell opportunity.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="closeModal('panel-customer-profile')">Close</button>
+                <button class="btn btn-blue"
+                    onclick="closeModal('panel-customer-profile');openModal('panel-log-visit')">Log a visit</button>
+                <button class="btn btn-primary"
+                    onclick="closeModal('panel-customer-profile');openModal('panel-new-order')">+ New order</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Panel: Credit Request -->
+    <div class="modal-overlay" id="panel-credit-request">
+        <div class="modal">
+            <div class="modal-head">
+                <h3>Request credit limit increase</h3><button class="modal-close"
+                    onclick="closeModal('panel-credit-request')"><svg width="12" height="12" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2.5">
+                        <path d="M18 6L6 18M6 6l12 12" />
+                    </svg></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-row"><label>Customer</label><select>
+                        <option>Naivas Westgate</option>
+                        <option>QuickStop Nakuru CBD</option>
+                        <option>Eldoret Retail Hub</option>
+                    </select></div>
+                <div class="info-row"><span class="ik">Current limit</span><span class="iv tm">KES 2,000,000</span>
+                </div>
+                <div class="info-row"><span class="ik">Current outstanding</span><span class="iv tm">KES 1,420,000
+                        (71%)</span></div>
+                <div class="info-row"><span class="ik">DSO — this customer</span><span class="iv">28 days (company avg:
+                        38)</span></div>
+                <div class="form-row" style="margin-top:12px;"><label>Requested new limit (KES)</label><input
+                        type="text" value="3,500,000"></div>
+                <div class="form-row"><label>Justification</label><textarea
+                        placeholder="Explain why this increase should be approved…">Customer purchase volume trending +21% MoM. Current limit constrains order sizes, causing split orders. Excellent payment history (28-day DSO).</textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="closeModal('panel-credit-request')">Cancel</button>
+                <button class="btn btn-primary"
+                    onclick="closeModal('panel-credit-request');showToast('Credit increase request submitted to Fred Kamotho (CFO) for review.','blue')">Submit
+                    request →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Panel: Log Visit -->
+    <div class="modal-overlay" id="panel-log-visit">
+        <div class="modal">
+            <div class="modal-head">
+                <h3>Log customer visit</h3><button class="modal-close" onclick="closeModal('panel-log-visit')"><svg
+                        width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <path d="M18 6L6 18M6 6l12 12" />
+                    </svg></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-row"><label>Customer</label><select>
+                        <option>Naivas Westgate</option>
+                        <option>QuickStop Nakuru CBD</option>
+                        <option>Eldoret Retail Hub</option>
+                        <option>Greenview Wholesalers</option>
+                    </select></div>
+                <div class="form-grid">
+                    <div class="form-row"><label>Visit date</label><input type="date" value="2026-06-30"></div>
+                    <div class="form-row"><label>Purpose</label><select>
+                            <option>Relationship check-in</option>
+                            <option>New product pitch</option>
+                            <option>Payment follow-up</option>
+                            <option>Credit discussion</option>
+                            <option>Complaint resolution</option>
+                        </select></div>
+                </div>
+                <div class="form-row"><label>Outcome</label><textarea
+                        placeholder="What happened, next steps…"></textarea></div>
+                <div class="form-row"><label>Follow-up required</label><select>
+                        <option>No follow-up needed</option>
+                        <option>Follow up in 1 week</option>
+                        <option>Follow up in 2 weeks</option>
+                        <option>Escalate to manager</option>
+                    </select></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="closeModal('panel-log-visit')">Cancel</button>
+                <button class="btn btn-primary"
+                    onclick="closeModal('panel-log-visit');showToast('Visit logged for Naivas Westgate. Added to your activity history.','green')">Save
+                    visit ✓</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Panel: Product detail -->
+    <div class="modal-overlay" id="panel-product-detail">
+        <div class="modal">
+            <div class="modal-head">
+                <h3>Coca-Cola 500ml ×24pk</h3><button class="modal-close"
+                    onclick="closeModal('panel-product-detail')"><svg width="12" height="12" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2.5">
+                        <path d="M18 6L6 18M6 6l12 12" />
+                    </svg></button>
+            </div>
+            <div class="modal-body">
+                <div class="prod-thumb" style="height:120px;font-size:44px;margin-bottom:14px;">🥤</div>
+                <div class="info-row"><span class="ik">SKU</span><span class="iv tm">CC-500ML</span></div>
+                <div class="info-row"><span class="ik">Unit price</span><span class="iv tm">KES 1,800 / pack of
+                        24</span></div>
+                <div class="info-row"><span class="ik">Stock available</span><span class="iv"
+                        style="color:var(--red-dark);font-weight:700;">142 units — critical</span></div>
+                <div class="info-row"><span class="ik">Category</span><span class="iv">Beverages</span></div>
+                <div class="info-row"><span class="ik">VAT rate</span><span class="iv">16% standard</span></div>
+                <div
+                    style="background:var(--red-soft);border-radius:var(--r);padding:10px 14px;margin-top:12px;font-size:12px;color:var(--red-dark);">
+                    ⚠ Low stock — orders above 100 units may face partial fulfillment or delay. Restock expected in 2
+                    days.</div>
+                <div class="form-row" style="margin-top:14px;"><label>Quantity</label><input type="number" value="24">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="closeModal('panel-product-detail')">Close</button>
+                <button class="btn btn-primary"
+                    onclick="closeModal('panel-product-detail');showToast('Added to current order draft.','green')">Add
+                    to order</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Panel: Export -->
+    <div class="modal-overlay" id="panel-export">
+        <div class="modal">
+            <div class="modal-head">
+                <h3>Export report</h3><button class="modal-close" onclick="closeModal('panel-export')"><svg width="12"
+                        height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <path d="M18 6L6 18M6 6l12 12" />
+                    </svg></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-row"><label>Report</label><select>
+                        <option>My orders (Excel)</option>
+                        <option>My customer list (Excel)</option>
+                        <option>Commission statement (PDF)</option>
+                        <option>Visit log (PDF)</option>
+                        <option>Target vs achievement (PDF)</option>
+                    </select></div>
+                <div class="form-row"><label>Period</label><select>
+                        <option>June 2026</option>
+                        <option>Last 30 days</option>
+                        <option>Q2 2026</option>
+                        <option>Year to date</option>
+                    </select></div>
+                <div class="form-row"><label>Email to</label><input type="email" value="brian.otieno@smartbrands.co.ke">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="closeModal('panel-export')">Cancel</button>
+                <button class="btn btn-primary"
+                    onclick="closeModal('panel-export');showToast('Report generating. Will email in 2 minutes.','green')">Generate
+                    & email ↓</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Panel: Schedule visit/report -->
+    <div class="modal-overlay" id="panel-schedule">
+        <div class="modal">
+            <div class="modal-head">
+                <h3>Schedule recurring visit</h3><button class="modal-close" onclick="closeModal('panel-schedule')"><svg
+                        width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <path d="M18 6L6 18M6 6l12 12" />
+                    </svg></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-row"><label>Customer</label><select>
+                        <option>Naivas Westgate</option>
+                        <option>QuickStop Nakuru CBD</option>
+                        <option>Eldoret Retail Hub</option>
+                    </select></div>
+                <div class="form-row"><label>Frequency</label><select>
+                        <option>Weekly</option>
+                        <option>Bi-weekly</option>
+                        <option>Monthly</option>
+                    </select></div>
+                <div class="form-row"><label>Preferred day</label><select>
+                        <option>Monday</option>
+                        <option>Tuesday</option>
+                        <option>Wednesday</option>
+                        <option>Thursday</option>
+                        <option>Friday</option>
+                    </select></div>
+                <div class="form-row"><label>Reminder</label><select>
+                        <option>1 day before</option>
+                        <option>Morning of visit</option>
+                        <option>None</option>
+                    </select></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="closeModal('panel-schedule')">Cancel</button>
+                <button class="btn btn-primary"
+                    onclick="closeModal('panel-schedule');showToast('Recurring visit scheduled. Calendar updated.','green')">Schedule
+                    ✓</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Panel: Intelligence detail (generic) -->
+    <div class="modal-overlay" id="panel-intel">
+        <div class="modal">
+            <div class="modal-head">
+                <h3 id="intelModalTitle">Insight detail</h3><button class="modal-close"
+                    onclick="closeModal('panel-intel')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2.5">
+                        <path d="M18 6L6 18M6 6l12 12" />
+                    </svg></button>
+            </div>
+            <div class="modal-body" id="intelModalBody"></div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="closeModal('panel-intel')">Dismiss</button>
+                <button class="btn btn-primary" id="intelModalAction"
+                    onclick="closeModal('panel-intel');showToast('Action taken and logged.','green')">Take
+                    action</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Panel: Commission detail -->
+    <div class="modal-overlay" id="panel-commission">
+        <div class="modal">
+            <div class="modal-head">
+                <h3>Commission breakdown — June 2026</h3><button class="modal-close"
+                    onclick="closeModal('panel-commission')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2.5">
+                        <path d="M18 6L6 18M6 6l12 12" />
+                    </svg></button>
+            </div>
+            <div class="modal-body">
+                <div class="info-row"><span class="ik">Base rate</span><span class="iv">2.5% of delivered revenue</span>
+                </div>
+                <div class="info-row"><span class="ik">Delivered revenue — MTD</span><span class="iv tm">KES
+                        4,790,000</span></div>
+                <div class="info-row"><span class="ik">Base commission</span><span class="iv tm">KES 119,750</span>
+                </div>
+                <div class="info-row"><span class="ik">Target bonus (≥100%)</span><span class="iv tm">Not yet reached —
+                        87%</span></div>
+                <div class="info-row"><span class="ik">Total earned — MTD</span><span class="iv tm"
+                        style="color:var(--brand);font-size:14px;font-weight:700;">KES 119,750</span></div>
+                <div class="sdiv">By customer</div>
+                <div class="tw">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Customer</th>
+                                <th>Delivered revenue</th>
+                                <th>Commission</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="ts">Naivas Westgate</td>
+                                <td class="tm">KES 2,910,000</td>
+                                <td class="tm">KES 72,750</td>
+                            </tr>
+                            <tr>
+                                <td class="ts">QuickStop Nakuru CBD</td>
+                                <td class="tm">KES 1,880,000</td>
+                                <td class="tm">KES 47,000</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="closeModal('panel-commission')">Close</button>
+                <button class="btn btn-primary"
+                    onclick="closeModal('panel-commission');showToast('Commission statement downloaded.','green')">Download
+                    statement</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════
+     MAIN APP
+═══════════════════════════════════════════════ -->
+    <div class="app">
+
+        <aside class="sb">
+            <div class="sb-top">
+                <div class="sb-logo">
+                    <div class="box">SB</div>
+                    <div>
+                        <div class="brand-name">Smart Brands</div>
+                        <div class="role-tag">Sales Portal</div>
+                    </div>
+                </div>
+                <div class="sb-user">
+                    <div class="av">BO</div>
+                    <div class="meta">
+                        <div class="nm">Brian Otieno</div>
+                        <div class="rl">Senior Sales Executive</div>
+                    </div>
+                    <div class="status"></div>
+                </div>
+            </div>
+
+            <div class="sb-section">Main</div>
+            <nav class="sb-nav">
+                <button class="sb-item active" onclick="nav('overview',this)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <rect x="3" y="3" width="7" height="7" rx="1" />
+                        <rect x="14" y="3" width="7" height="7" rx="1" />
+                        <rect x="3" y="14" width="7" height="7" rx="1" />
+                        <rect x="14" y="14" width="7" height="7" rx="1" />
+                    </svg>
+                    Overview
+                </button>
+                <button class="sb-item" onclick="nav('intelligence',this)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <circle cx="12" cy="12" r="3" />
+                        <path
+                            d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83" />
+                    </svg>
+                    Intelligence
+                    <span class="sb-dot amber"></span>
+                </button>
+            </nav>
+
+            <div class="sb-section">Selling</div>
+            <nav class="sb-nav">
+                <button class="sb-item" onclick="nav('orders',this)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M3 3h18v14H3zM3 21h18" />
+                    </svg>
+                    My Orders
+                    <span class="sb-badge">9</span>
+                </button>
+                <button class="sb-item" onclick="nav('customers',this)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path
+                            d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2M9 11a4 4 0 100-8 4 4 0 000 8zM23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" />
+                    </svg>
+                    Customers
+                    <span class="sb-badge">8</span>
+                </button>
+                <button class="sb-item" onclick="nav('catalog',this)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M21 8l-9-5-9 5 9 5 9-5zM3 8v8l9 5 9-5V8M12 13v8" />
+                    </svg>
+                    Product Catalog
+                </button>
+                <button class="sb-item" onclick="nav('dispatch',this)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path
+                            d="M3 16V6a1 1 0 011-1h9v11M14 9h4l3 3v4h-2M3 16a2 2 0 104 0 2 2 0 00-4 0zM14 16a2 2 0 104 0 2 2 0 00-4 0z" />
+                    </svg>
+                    Dispatch Tracking
+                    <span class="sb-dot green"></span>
+                </button>
+            </nav>
+
+            <div class="sb-section">Growth</div>
+            <nav class="sb-nav">
+                <button class="sb-item" onclick="nav('credit',this)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <rect x="1" y="4" width="22" height="16" rx="2" />
+                        <path d="M1 10h22M6 15h4" />
+                    </svg>
+                    Credit Requests
+                    <span class="sb-badge">1</span>
+                </button>
+                <button class="sb-item" onclick="nav('performance',this)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M3 3v18h18M18 9l-5 5-4-4-4 4" />
+                    </svg>
+                    Performance
+                </button>
+                <button class="sb-item" onclick="nav('visits',this)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <rect x="3" y="4" width="18" height="18" rx="2" />
+                        <path d="M16 2v4M8 2v4M3 10h18" />
+                    </svg>
+                    Visits & Calendar
+                </button>
+            </nav>
+
+            <div class="sb-section">Configuration</div>
+            <nav class="sb-nav">
+                <button class="sb-item" onclick="nav('reports',this)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M17 8l-5-5-5 5M12 3v12" />
+                    </svg>
+                    Reports
+                </button>
+                <button class="sb-item" onclick="nav('settings',this)">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <circle cx="12" cy="12" r="3" />
+                        <path
+                            d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z" />
+                    </svg>
+                    Settings
+                </button>
+            </nav>
+
+            <div class="sb-footer">
+                <div class="sync"><span class="pulse"></span> Live sync · last updated <b id="sbTime">09:14</b></div>
+                <div class="version">Smart Brands OS v2.1 · Cres Dynamics</div>
+            </div>
+        </aside>
+
+        <div class="main">
+
+            <header class="topbar">
+                <div class="tb-left">
+                    <div class="tb-breadcrumb"><span>Smart Brands</span><span class="sep">/</span><span class="current"
+                            id="breadcrumb">Overview</span></div>
+                    <div class="tb-page-title" id="pageTitle">Sales Overview</div>
+                </div>
+                <div class="tb-right">
+                    <div class="tb-search"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="7" />
+                            <path d="M21 21l-4.3-4.3" />
+                        </svg><input placeholder="Search customers, orders, products…"></div>
+                    <div class="tb-date-chip" id="tbDate">Tue, 30 Jun 2026 · 09:14</div>
+                    <button class="tb-action" onclick="toggleNotif()"><svg width="15" height="15" viewBox="0 0 24 24"
+                            fill="none" stroke="currentColor" stroke-width="1.8">
+                            <path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+                            <path d="M13.7 21a2 2 0 01-3.4 0" />
+                        </svg><span class="tb-notif-dot"></span></button>
+                    <div class="tb-user-chip">
+                        <div class="av">BO</div>
+                        <div class="nm">Brian Otieno</div>
+                        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2.5">
+                            <path d="M6 9l6 6 6-6" />
+                        </svg>
+                    </div>
+                </div>
+            </header>
+
+            <main class="content">
+
+                <!-- ════════════════════════════════════════════
+     PAGE 1 — OVERVIEW
+════════════════════════════════════════════ -->
+                <section class="page active" id="page-overview">
+                    <div class="page-header">
+                        <div class="ph-left">
+                            <h2>Good morning, Brian — here's your pipeline</h2>
+                            <p>Tuesday 30 June 2026 · 09:14 EAT · 9 active orders across 8 customers</p>
+                        </div>
+                        <div class="ph-actions">
+                            <button class="btn btn-ghost" onclick="openModal('panel-log-visit')">📍 Log visit</button>
+                            <button class="btn btn-primary" onclick="openModal('panel-new-order')">+ New order</button>
+                        </div>
+                    </div>
+
+                    <div class="section-tag">Quick actions</div>
+                    <div class="qa-grid">
+                        <div class="qa-item" onclick="openModal('panel-new-order')">
+                            <div class="qi-icon">🛒</div>
+                            <div class="qi-label">New order</div>
+                            <div class="qi-sub">Build & submit</div>
+                        </div>
+                        <div class="qa-item" onclick="nav('customers',document.querySelector('[onclick*=customers]'))">
+                            <div class="qi-icon">🏬</div>
+                            <div class="qi-label">My customers</div>
+                            <div class="qi-sub">8 accounts</div>
+                        </div>
+                        <div class="qa-item" onclick="openModal('panel-credit-request')">
+                            <div class="qi-icon">✅</div>
+                            <div class="qi-label">Request credit</div>
+                            <div class="qi-sub">Limit increase</div>
+                        </div>
+                        <div class="qa-item" onclick="openModal('panel-log-visit')">
+                            <div class="qi-icon">📍</div>
+                            <div class="qi-label">Log a visit</div>
+                            <div class="qi-sub">Record outcome</div>
+                        </div>
+                        <div class="qa-item" onclick="nav('dispatch',document.querySelector('[onclick*=dispatch]'))">
+                            <div class="qi-icon">🚚</div>
+                            <div class="qi-label">Track dispatch</div>
+                            <div class="qi-sub">3 in transit</div>
+                        </div>
+                        <div class="qa-item" onclick="openModal('panel-commission')">
+                            <div class="qi-icon">💰</div>
+                            <div class="qi-label">My commission</div>
+                            <div class="qi-sub">KES 119,750 MTD</div>
+                        </div>
+                        <div class="qa-item"
+                            onclick="nav('performance',document.querySelector('[onclick*=performance]'))">
+                            <div class="qi-icon">🎯</div>
+                            <div class="qi-label">My target</div>
+                            <div class="qi-sub">87% achieved</div>
+                        </div>
+                        <div class="qa-item" onclick="openModal('panel-export')">
+                            <div class="qi-icon">📊</div>
+                            <div class="qi-label">Export report</div>
+                            <div class="qi-sub">Orders, commission</div>
+                        </div>
+                    </div>
+
+                    <div class="sdiv mt2">This month</div>
+                    <div class="grid g5">
+                        <div class="kpi accent">
+                            <div class="k-lbl">Sales MTD</div>
+                            <div class="k-val">KES 4.79M</div>
+                            <div class="k-sub up">▲ 18% vs May</div>
+                            <div class="k-action"
+                                onclick="nav('performance',document.querySelector('[onclick*=performance]'))">View
+                                target →</div>
+                        </div>
+                        <div class="kpi">
+                            <div class="k-lbl">Monthly target</div>
+                            <div class="k-val">KES 5.5M</div>
+                            <div class="k-sub nt">87% achieved</div>
+                        </div>
+                        <div class="kpi">
+                            <div class="k-lbl">Orders — MTD</div>
+                            <div class="k-val">31</div>
+                            <div class="k-sub up">▲ 4 more than May</div>
+                            <div class="k-action" onclick="nav('orders',document.querySelector('[onclick*=orders]'))">
+                                View orders →</div>
+                        </div>
+                        <div class="kpi warn">
+                            <div class="k-lbl">Commission — MTD</div>
+                            <div class="k-val">KES 119,750</div>
+                            <div class="k-sub nt">2.5% base rate</div>
+                            <div class="k-action" onclick="openModal('panel-commission')">Breakdown →</div>
+                        </div>
+                        <div class="kpi danger">
+                            <div class="k-lbl">Blocked accounts</div>
+                            <div class="k-val">1</div>
+                            <div class="k-sub dn">Greenview — KES 218K order stuck</div>
+                        </div>
+                    </div>
+
+                    <div class="sdiv mt">Account health</div>
+                    <div class="grid g5">
+                        <div class="kpi">
+                            <div class="k-lbl">Active customers</div>
+                            <div class="k-val">8</div>
+                        </div>
+                        <div class="kpi good">
+                            <div class="k-lbl">Avg DSO — my book</div>
+                            <div class="k-val">34.1 d</div>
+                            <div class="k-sub up">Better than company avg</div>
+                        </div>
+                        <div class="kpi warn">
+                            <div class="k-lbl">Near credit limit</div>
+                            <div class="k-val">1</div>
+                            <div class="k-sub dn">QuickStop — 82%</div>
+                        </div>
+                        <div class="kpi">
+                            <div class="k-lbl">Upcoming visits</div>
+                            <div class="k-val">4</div>
+                            <div class="k-sub nt">This week</div>
+                        </div>
+                        <div class="kpi">
+                            <div class="k-lbl">Rank on team</div>
+                            <div class="k-val">#2 / 4</div>
+                            <div class="k-sub nt">of active reps</div>
+                        </div>
+                    </div>
+
+                    <div class="grid g-7-5 mt">
+                        <div class="card">
+                            <div class="ch">
+                                <h3>Sales performance — last 8 weeks</h3>
+                                <div class="ch-actions"><button class="btn btn-ghost"
+                                        style="font-size:11px;padding:5px 10px;"
+                                        onclick="showToast('Switching to monthly view…','blue')">Monthly</button><button
+                                        class="btn btn-ghost" style="font-size:11px;padding:5px 10px;">Weekly</button>
+                                </div>
+                            </div>
+                            <div class="cb"><canvas id="chSalesTrend" height="210"></canvas></div>
+                        </div>
+                        <div class="card">
+                            <div class="ch">
+                                <h3>Revenue by customer — MTD</h3>
+                            </div>
+                            <div class="cb"><canvas id="chCustomerSplit" height="210"></canvas></div>
+                        </div>
+                    </div>
+
+                    <div class="grid g-7-5 mt">
+                        <div class="card">
+                            <div class="ch">
+                                <h3>Priority actions</h3><span class="hint">5 total · 2 need attention today</span>
+                            </div>
+                            <div>
+                                <div class="al-row">
+                                    <div class="al-ic r">🔒</div>
+                                    <div class="al-body">
+                                        <div class="al-t">Greenview Wholesalers — order ORD-2026-1937 blocked (credit)
+                                        </div>
+                                        <div class="al-s">KES 218,000 order stuck since 08:19 · account over limit</div>
+                                        <div class="al-actions"><button class="btn btn-danger"
+                                                style="font-size:11px;padding:4px 9px;"
+                                                onclick="showToast('Notified Fred Kamotho (CFO) of blocked order urgency.','red')">Notify
+                                                finance</button><button class="btn btn-ghost"
+                                                style="font-size:11px;padding:4px 9px;"
+                                                onclick="openModal('panel-customer-profile')">View account</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="al-row">
+                                    <div class="al-ic p">✅</div>
+                                    <div class="al-body">
+                                        <div class="al-t">Naivas Westgate credit increase — CFO recommended, awaiting
+                                            Director</div>
+                                        <div class="al-s">KES 2M → KES 3.5M · submitted 3 days ago</div>
+                                        <div class="al-actions"><button class="btn btn-soft"
+                                                style="font-size:11px;padding:4px 9px;"
+                                                onclick="showToast('Follow-up reminder sent to Director.','blue')">Follow
+                                                up →</button></div>
+                                    </div>
+                                </div>
+                                <div class="al-row">
+                                    <div class="al-ic a">📦</div>
+                                    <div class="al-body">
+                                        <div class="al-t">Coca-Cola 500ml critically low (142 units) — may delay pending
+                                            orders</div>
+                                        <div class="al-s">Restock ETA 2 days · affects orders with CC-500ML lines</div>
+                                        <div class="al-actions"><button class="btn btn-amber"
+                                                style="font-size:11px;padding:4px 9px;"
+                                                onclick="openModal('panel-product-detail')">Check stock →</button></div>
+                                    </div>
+                                </div>
+                                <div class="al-row">
+                                    <div class="al-ic b">📍</div>
+                                    <div class="al-body">
+                                        <div class="al-t">4 customer visits scheduled this week — 1 overdue</div>
+                                        <div class="al-s">Eldoret Retail Hub — last visited 12 days ago</div>
+                                        <div class="al-actions"><button class="btn btn-blue"
+                                                style="font-size:11px;padding:4px 9px;"
+                                                onclick="nav('visits',document.querySelector('[onclick*=visits]'))">View
+                                                calendar →</button></div>
+                                    </div>
+                                </div>
+                                <div class="al-row">
+                                    <div class="al-ic g">🎯</div>
+                                    <div class="al-body">
+                                        <div class="al-t">KES 710,000 to reach monthly target</div>
+                                        <div class="al-s">1 day left in June · 87% achieved</div>
+                                        <div class="al-actions"><button class="btn btn-ghost"
+                                                style="font-size:11px;padding:4px 9px;"
+                                                onclick="nav('performance',document.querySelector('[onclick*=performance]'))">View
+                                                breakdown →</button></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="ch">
+                                <h3>Recent order activity</h3><span class="link-btn"
+                                    onclick="nav('orders',document.querySelector('[onclick*=orders]'))">All orders
+                                    →</span>
+                            </div>
+                            <div>
+                                <div class="feed-row">
+                                    <div class="feed-av" style="background:#2558A0;">✓</div>
+                                    <div>
+                                        <div class="feed-t">Order <b>ORD-2026-1936</b> — QuickStop Nakuru CBD dispatched
+                                        </div>
+                                        <div class="feed-s">34 min ago · KES 1,034,024 · <span
+                                                style="color:var(--brand);cursor:pointer;"
+                                                onclick="openModal('panel-order-detail')">view</span></div>
+                                    </div>
+                                </div>
+                                <div class="feed-row">
+                                    <div class="feed-av" style="background:#2A6540;">✓</div>
+                                    <div>
+                                        <div class="feed-t">Order <b>ORD-2026-1934</b> — Naivas Westgate credit approved
+                                        </div>
+                                        <div class="feed-s">51 min ago · KES 723,840 · awaiting dispatch</div>
+                                    </div>
+                                </div>
+                                <div class="feed-row">
+                                    <div class="feed-av" style="background:#B03B24;">✕</div>
+                                    <div>
+                                        <div class="feed-t">Order <b>ORD-2026-1937</b> — Greenview blocked (over credit
+                                            limit)</div>
+                                        <div class="feed-s">1 hr ago · KES 252,880 · needs escalation</div>
+                                    </div>
+                                </div>
+                                <div class="feed-row">
+                                    <div class="feed-av" style="background:#1E7E6E;">₭</div>
+                                    <div>
+                                        <div class="feed-t">Payment received — Naivas Westgate cleared KES 723,840</div>
+                                        <div class="feed-s">2 hrs ago · via bank transfer</div>
+                                    </div>
+                                </div>
+                                <div class="feed-row">
+                                    <div class="feed-av" style="background:#DB7328;">📍</div>
+                                    <div>
+                                        <div class="feed-t">Visit logged — Eldoret Retail Hub, reorder discussion</div>
+                                        <div class="feed-s">Yesterday · follow-up in 1 week</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card mt">
+                        <div class="ch">
+                            <h3>My customer accounts</h3><span class="link-btn"
+                                onclick="nav('customers',document.querySelector('[onclick*=customers]'))">Full list
+                                →</span>
+                        </div>
+                        <div class="tw card-pad">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Customer</th>
+                                        <th>Region</th>
+                                        <th>Revenue MTD</th>
+                                        <th>Outstanding</th>
+                                        <th>Credit utilisation</th>
+                                        <th>Last order</th>
+                                        <th>Status</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr onclick="openModal('panel-customer-profile')" style="cursor:pointer;">
+                                        <td class="ts">Naivas Westgate</td>
+                                        <td>Nairobi</td>
+                                        <td class="tm">KES 2.91M</td>
+                                        <td class="tm">KES 1.42M</td>
+                                        <td>
+                                            <div class="pbar"><span style="width:71%"></span></div>
+                                        </td>
+                                        <td>Today</td>
+                                        <td><span class="pill green">Active</span></td>
+                                        <td><button class="btn btn-soft"
+                                                style="font-size:10.5px;padding:3px 8px;">View</button></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="ts">QuickStop Nakuru CBD</td>
+                                        <td>Nakuru</td>
+                                        <td class="tm">KES 1.88M</td>
+                                        <td class="tm">KES 154.8K</td>
+                                        <td>
+                                            <div class="pbar warn"><span style="width:82%"></span></div>
+                                        </td>
+                                        <td>Today</td>
+                                        <td><span class="pill amber">Near limit</span></td>
+                                        <td><button class="btn btn-soft" style="font-size:10.5px;padding:3px 8px;"
+                                                onclick="showToast('Opening QuickStop profile…','green')">View</button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="ts">Eldoret Retail Hub</td>
+                                        <td>Eldoret</td>
+                                        <td class="tm">KES 356.7K</td>
+                                        <td class="tm">KES 98.4K</td>
+                                        <td>
+                                            <div class="pbar"><span style="width:25%"></span></div>
+                                        </td>
+                                        <td>Jun 20</td>
+                                        <td><span class="pill green">Active</span></td>
+                                        <td><button class="btn btn-soft" style="font-size:10.5px;padding:3px 8px;"
+                                                onclick="showToast('Opening Eldoret profile…','green')">View</button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="ts" style="color:var(--red-dark);">Greenview Wholesalers ⚠</td>
+                                        <td>Kisumu</td>
+                                        <td class="tm">KES 218K</td>
+                                        <td class="tm" style="color:var(--red-dark);">KES 612K</td>
+                                        <td>
+                                            <div class="pbar danger"><span style="width:100%"></span></div>
+                                        </td>
+                                        <td>Today — blocked</td>
+                                        <td><span class="pill red">Blocked</span></td>
+                                        <td><button class="btn btn-danger" style="font-size:10.5px;padding:3px 8px;"
+                                                onclick="openModal('panel-customer-profile')">View</button></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ════════════════════════════════════════════
+     PAGE 2 — INTELLIGENCE
+════════════════════════════════════════════ -->
+                <section class="page" id="page-intelligence">
+                    <div class="page-header">
+                        <div class="ph-left">
+                            <h2>Sales Intelligence</h2>
+                            <p>Insights generated from your accounts, pipeline and field activity</p>
+                        </div>
+                        <div class="ph-actions"><button class="btn btn-primary"
+                                onclick="showToast('Running intelligence refresh…','green')">↻ Refresh now</button>
+                        </div>
+                    </div>
+
+                    <div class="grid g-8-4">
+                        <div>
+                            <div class="stabs">
+                                <button class="stab on" onclick="filterDigest('all',this)">All insights (5)</button>
+                                <button class="stab" onclick="filterDigest('oppty',this)">Opportunities</button>
+                                <button class="stab" onclick="filterDigest('risk',this)">Risk</button>
+                                <button class="stab" onclick="filterDigest('stock',this)">Stock</button>
+                                <button class="stab" onclick="filterDigest('target',this)">Target</button>
+                            </div>
+                            <div id="digestList">
+                                <div class="digest-card" data-type="oppty"
+                                    onclick="openIntelModal('Upsell Opportunity — Naivas Westgate','<p style=\'font-size:13px;line-height:1.65;color:var(--ink-soft);\'>Naivas Westgate purchase volume is trending +21% MoM and shelf data shows Tropikal Juice selling faster than they are currently ordering. Grace Muthoni has expressed interest in expanding the range. Suggested: pitch 2 additional Tropikal Juice SKUs on your next visit.</p>','Add to next order')">
+                                    <div class="digest-head">
+                                        <h4 class="digest-title">Naivas Westgate — Tropikal Juice range expansion
+                                            opportunity</h4><span class="digest-tag oppty">Opportunity</span>
+                                    </div>
+                                    <div class="digest-body">Field data shows strong sell-through on Tropikal Juice at
+                                        this outlet, but order volume hasn't kept pace. Grace has flagged interest
+                                        verbally. Pitch additional SKUs on your next visit.</div>
+                                    <div class="digest-actions"><button class="btn btn-green"
+                                            style="font-size:11px;padding:4px 10px;"
+                                            onclick="event.stopPropagation();openModal('panel-new-order')">Build order
+                                            →</button></div>
+                                    <div class="digest-meta">Field + sales data · Confidence 84% · Generated today</div>
+                                </div>
+                                <div class="digest-card" data-type="risk"
+                                    onclick="openIntelModal('Risk — Greenview Wholesalers Blocked Order','<p style=\'font-size:13px;line-height:1.65;color:var(--ink-soft);\'>ORD-2026-1937 (KES 218,000) has been blocked since 08:19 due to the account exceeding its credit limit. Greenview is 64 days overdue on a separate KES 612,000 invoice and is currently being escalated by Finance. This order is unlikely to be approved until the overdue balance is addressed.</p>','Escalate with finance')">
+                                    <div class="digest-head">
+                                        <h4 class="digest-title">Greenview Wholesalers — order stuck, unlikely to clear
+                                            soon</h4><span class="digest-tag risk">Risk</span>
+                                    </div>
+                                    <div class="digest-body">This account is under active collections escalation.
+                                        Recommend holding off on new pitches to Greenview until the overdue balance is
+                                        resolved, to avoid further blocked orders.</div>
+                                    <div class="digest-actions"><button class="btn btn-danger"
+                                            style="font-size:11px;padding:4px 10px;"
+                                            onclick="event.stopPropagation();openModal('panel-customer-profile')">View
+                                            account →</button></div>
+                                    <div class="digest-meta">Credit control · Confidence 95%</div>
+                                </div>
+                                <div class="digest-card" data-type="stock"
+                                    onclick="openIntelModal('Stock Signal — Coca-Cola 500ml','<p style=\'font-size:13px;line-height:1.65;color:var(--ink-soft);\'>Only 142 units in stock against typical order sizes of 100-180 units. Two of your pending orders include this SKU. Consider proactively messaging Naivas Westgate and QuickStop about a 2-day delay risk, or substituting an alternative pack size.</p>','Notify affected customers')">
+                                    <div class="digest-head">
+                                        <h4 class="digest-title">Coca-Cola 500ml — low stock may delay 2 of your pending
+                                            orders</h4><span class="digest-tag stock">Stock</span>
+                                    </div>
+                                    <div class="digest-body">142 units on hand. Restock ETA 2 days. Proactively
+                                        informing affected customers now avoids a surprised call later.</div>
+                                    <div class="digest-actions"><button class="btn btn-amber"
+                                            style="font-size:11px;padding:4px 10px;"
+                                            onclick="event.stopPropagation();openModal('panel-product-detail')">Check
+                                            stock →</button></div>
+                                    <div class="digest-meta">Inventory module · Updated hourly</div>
+                                </div>
+                                <div class="digest-card" data-type="target"
+                                    onclick="openIntelModal('Target Signal — June Close','<p style=\'font-size:13px;line-height:1.65;color:var(--ink-soft);\'>You need KES 710,000 in delivered orders by end of day tomorrow to hit 100% of your June target. Naivas Westgate\\'s ORD-2026-1934 (KES 723,840) is dispatch-ready and would close the gap once delivered — currently awaiting warehouse pick.</p>','View order status')">
+                                    <div class="digest-head">
+                                        <h4 class="digest-title">One dispatch away from target — ORD-2026-1934 would
+                                            close the gap</h4><span class="digest-tag target">Target</span>
+                                    </div>
+                                    <div class="digest-body">If the Naivas Westgate order ships and delivers before
+                                        month-end, you'll cross 100% of target. Consider following up with the warehouse
+                                        team on pick priority.</div>
+                                    <div class="digest-actions"><button class="btn btn-blue"
+                                            style="font-size:11px;padding:4px 10px;"
+                                            onclick="event.stopPropagation();openModal('panel-order-detail')">View order
+                                            →</button></div>
+                                    <div class="digest-meta">Performance model · High confidence</div>
+                                </div>
+                                <div class="digest-card" data-type="oppty"
+                                    onclick="openIntelModal('Visit Reminder — Eldoret Retail Hub','<p style=\'font-size:13px;line-height:1.65;color:var(--ink-soft);\'>Eldoret Retail Hub has not been visited in 12 days, above your usual 7-day cadence for this account. Order frequency has slowed slightly. A check-in visit could surface any issues before they affect the relationship.</p>','Schedule visit')">
+                                    <div class="digest-head">
+                                        <h4 class="digest-title">Eldoret Retail Hub — overdue for a visit (12 days)</h4>
+                                        <span class="digest-tag oppty">Relationship</span>
+                                    </div>
+                                    <div class="digest-body">Slightly slower ordering pace since your last visit. A
+                                        proactive check-in tends to surface small issues before they grow.</div>
+                                    <div class="digest-actions"><button class="btn btn-soft"
+                                            style="font-size:11px;padding:4px 10px;"
+                                            onclick="event.stopPropagation();openModal('panel-log-visit')">Log /
+                                            schedule →</button></div>
+                                    <div class="digest-meta">Visit cadence model · Confidence 79%</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:14px;">
+                            <div class="card">
+                                <div class="ch">
+                                    <h3>This week's visits</h3>
+                                </div>
+                                <div class="card-pad">
+                                    <div class="cal-strip">
+                                        <div class="cal-day today has-event">
+                                            <div class="cd-dow">Tue</div>
+                                            <div class="cd-num">30</div>
+                                            <div class="cd-dot"></div>
+                                        </div>
+                                        <div class="cal-day has-event">
+                                            <div class="cd-dow">Wed</div>
+                                            <div class="cd-num">1</div>
+                                            <div class="cd-dot"></div>
+                                        </div>
+                                        <div class="cal-day">
+                                            <div class="cd-dow">Thu</div>
+                                            <div class="cd-num">2</div>
+                                        </div>
+                                        <div class="cal-day has-event">
+                                            <div class="cd-dow">Fri</div>
+                                            <div class="cd-num">3</div>
+                                            <div class="cd-dot"></div>
+                                        </div>
+                                    </div>
+                                    <div class="cal-event">
+                                        <div class="ce-time">11:30</div>
+                                        <div class="ce-bar" style="background:var(--brand);"></div>
+                                        <div>
+                                            <div class="ce-t">Naivas Westgate — account review</div>
+                                            <div class="ce-s">Credit discussion with Grace</div>
+                                        </div>
+                                    </div>
+                                    <div class="cal-event">
+                                        <div class="ce-time">Wed 9am</div>
+                                        <div class="ce-bar" style="background:var(--amber);"></div>
+                                        <div>
+                                            <div class="ce-t">Eldoret Retail Hub — overdue visit</div>
+                                            <div class="ce-s">Check-in, reorder discussion</div>
+                                        </div>
+                                    </div>
+                                    <div class="cal-event">
+                                        <div class="ce-time">Fri 2pm</div>
+                                        <div class="ce-bar" style="background:var(--blue);"></div>
+                                        <div>
+                                            <div class="ce-t">QuickStop Nakuru CBD</div>
+                                            <div class="ce-s">Monthly relationship visit</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ════════════════════════════════════════════
+     PAGE 3 — MY ORDERS
+════════════════════════════════════════════ -->
+                <section class="page" id="page-orders">
+                    <div class="page-header">
+                        <div class="ph-left">
+                            <h2>My Orders</h2>
+                            <p>31 orders this month · 9 currently active</p>
+                        </div>
+                        <div class="ph-actions"><button class="btn btn-ghost" onclick="openModal('panel-export')">↓
+                                Export CSV</button><button class="btn btn-primary"
+                                onclick="openModal('panel-new-order')">+ New order</button></div>
+                    </div>
+
+                    <div class="grid g5">
+                        <div class="kpi">
+                            <div class="k-lbl">Awaiting dispatch</div>
+                            <div class="k-val">3</div>
+                        </div>
+                        <div class="kpi">
+                            <div class="k-lbl">In transit</div>
+                            <div class="k-val">4</div>
+                        </div>
+                        <div class="kpi accent">
+                            <div class="k-lbl">Delivered — MTD</div>
+                            <div class="k-val">24</div>
+                        </div>
+                        <div class="kpi danger">
+                            <div class="k-lbl">Blocked — credit</div>
+                            <div class="k-val">1</div>
+                            <div class="k-action" onclick="openModal('panel-customer-profile')">Review →</div>
+                        </div>
+                        <div class="kpi">
+                            <div class="k-lbl">MTD value</div>
+                            <div class="k-val">KES 4.79M</div>
+                        </div>
+                    </div>
+
+                    <div class="stabs mt2">
+                        <button class="stab on" onclick="filterOrders('all',this)">All (9)</button>
+                        <button class="stab" onclick="filterOrders('ready',this)">Dispatch ready</button>
+                        <button class="stab" onclick="filterOrders('transit',this)">In transit</button>
+                        <button class="stab" onclick="filterOrders('blocked',this)">Blocked</button>
+                    </div>
+
+                    <div class="card">
+                        <div class="tw card-pad">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Order #</th>
+                                        <th>Customer</th>
+                                        <th>SKUs</th>
+                                        <th>Value</th>
+                                        <th>VAT</th>
+                                        <th>Total</th>
+                                        <th>Credit check</th>
+                                        <th>Status</th>
+                                        <th>Created</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr data-b="ready">
+                                        <td class="tm">ORD-2026-1934</td>
+                                        <td class="ts">Naivas Westgate</td>
+                                        <td>14</td>
+                                        <td class="tm">KES 624,000</td>
+                                        <td class="tm">KES 99,840</td>
+                                        <td class="tm">KES 723,840</td>
+                                        <td><span class="pill green">Approved</span></td>
+                                        <td><span class="pill blue">Dispatch ready</span></td>
+                                        <td>07:42</td>
+                                        <td><button class="btn btn-soft" style="font-size:11px;padding:4px 9px;"
+                                                onclick="openModal('panel-order-detail')">View</button></td>
+                                    </tr>
+                                    <tr data-b="transit">
+                                        <td class="tm">ORD-2026-1936</td>
+                                        <td class="ts">QuickStop Nakuru CBD</td>
+                                        <td>22</td>
+                                        <td class="tm">KES 891,400</td>
+                                        <td class="tm">KES 142,624</td>
+                                        <td class="tm">KES 1,034,024</td>
+                                        <td><span class="pill green">Approved</span></td>
+                                        <td><span class="pill teal">In transit</span></td>
+                                        <td>08:10</td>
+                                        <td><button class="btn btn-soft" style="font-size:11px;padding:4px 9px;"
+                                                onclick="showToast('Opening ORD-2026-1936…','green')">View</button></td>
+                                    </tr>
+                                    <tr data-b="blocked">
+                                        <td class="tm">ORD-2026-1937</td>
+                                        <td class="ts" style="color:var(--red-dark);">Greenview Wholesalers</td>
+                                        <td>6</td>
+                                        <td class="tm">KES 218,000</td>
+                                        <td class="tm">KES 34,880</td>
+                                        <td class="tm">KES 252,880</td>
+                                        <td><span class="pill red">BLOCKED</span></td>
+                                        <td><span class="pill red">Blocked — credit</span></td>
+                                        <td>08:19</td>
+                                        <td><button class="btn btn-danger" style="font-size:11px;padding:4px 9px;"
+                                                onclick="showToast('Escalation sent to Fred Kamotho (CFO).','red')">Escalate</button>
+                                        </td>
+                                    </tr>
+                                    <tr data-b="ready">
+                                        <td class="tm">ORD-2026-1942</td>
+                                        <td class="ts">Naivas Westgate</td>
+                                        <td>8</td>
+                                        <td class="tm">KES 312,600</td>
+                                        <td class="tm">KES 50,016</td>
+                                        <td class="tm">KES 362,616</td>
+                                        <td><span class="pill green">Approved</span></td>
+                                        <td><span class="pill grey">Draft</span></td>
+                                        <td>09:02</td>
+                                        <td><button class="btn btn-soft" style="font-size:11px;padding:4px 9px;"
+                                                onclick="showToast('Opening draft…','green')">Edit</button></td>
+                                    </tr>
+                                    <tr data-b="transit">
+                                        <td class="tm">ORD-2026-1928</td>
+                                        <td class="ts">Eldoret Retail Hub</td>
+                                        <td>11</td>
+                                        <td class="tm">KES 356,700</td>
+                                        <td class="tm">KES 57,072</td>
+                                        <td class="tm">KES 413,772</td>
+                                        <td><span class="pill green">Approved</span></td>
+                                        <td><span class="pill teal">In transit</span></td>
+                                        <td>Jun 29</td>
+                                        <td><button class="btn btn-soft" style="font-size:11px;padding:4px 9px;"
+                                                onclick="showToast('Opening ORD-2026-1928…','green')">View</button></td>
+                                    </tr>
+                                    <tr data-b="ready" style="opacity:.7;">
+                                        <td class="tm">ORD-2026-1902</td>
+                                        <td class="ts">Naivas Westgate</td>
+                                        <td>16</td>
+                                        <td class="tm">KES 528,000</td>
+                                        <td class="tm">KES 84,480</td>
+                                        <td class="tm">KES 612,480</td>
+                                        <td><span class="pill green">Approved</span></td>
+                                        <td><span class="pill teal">Delivered</span></td>
+                                        <td>Jun 24</td>
+                                        <td><button class="btn btn-soft" style="font-size:11px;padding:4px 9px;"
+                                                onclick="showToast('Opening ORD-2026-1902…','green')">View</button></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ════════════════════════════════════════════
+     PAGE 4 — CUSTOMERS
+════════════════════════════════════════════ -->
+                <section class="page" id="page-customers">
+                    <div class="page-header">
+                        <div class="ph-left">
+                            <h2>Customers</h2>
+                            <p>8 accounts assigned to you · KES 8.3M total credit extended</p>
+                        </div>
+                        <div class="ph-actions"><button class="btn btn-primary"
+                                onclick="showToast('New customer onboarding form opened.','green')">+ New
+                                customer</button></div>
+                    </div>
+
+                    <div class="grid g4">
+                        <div class="kpi accent">
+                            <div class="k-lbl">Active accounts</div>
+                            <div class="k-val">8</div>
+                        </div>
+                        <div class="kpi">
+                            <div class="k-lbl">Total revenue MTD</div>
+                            <div class="k-val">KES 4.79M</div>
+                        </div>
+                        <div class="kpi warn">
+                            <div class="k-lbl">Near credit limit</div>
+                            <div class="k-val">1</div>
+                        </div>
+                        <div class="kpi danger">
+                            <div class="k-lbl">Blocked</div>
+                            <div class="k-val">1</div>
+                        </div>
+                    </div>
+
+                    <div class="card mt">
+                        <div class="tw card-pad">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Customer</th>
+                                        <th>Region</th>
+                                        <th>Contact</th>
+                                        <th>Revenue MTD</th>
+                                        <th>Credit limit</th>
+                                        <th>Utilisation</th>
+                                        <th>DSO</th>
+                                        <th>Last visit</th>
+                                        <th>Status</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr onclick="openModal('panel-customer-profile')" style="cursor:pointer;">
+                                        <td class="ts">Naivas Westgate</td>
+                                        <td>Nairobi</td>
+                                        <td>Grace Muthoni</td>
+                                        <td class="tm">KES 2.91M</td>
+                                        <td class="tm">KES 2.0M</td>
+                                        <td>
+                                            <div class="pbar"><span style="width:71%"></span></div>
+                                        </td>
+                                        <td>28d</td>
+                                        <td>Today</td>
+                                        <td><span class="pill green">Active</span></td>
+                                        <td><button class="btn btn-soft"
+                                                style="font-size:10.5px;padding:3px 8px;">View</button></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="ts">QuickStop Nakuru CBD</td>
+                                        <td>Nakuru</td>
+                                        <td>Peter Mwaura</td>
+                                        <td class="tm">KES 1.88M</td>
+                                        <td class="tm">KES 500K</td>
+                                        <td>
+                                            <div class="pbar warn"><span style="width:82%"></span></div>
+                                        </td>
+                                        <td>33d</td>
+                                        <td>3 days ago</td>
+                                        <td><span class="pill amber">Near limit</span></td>
+                                        <td><button class="btn btn-soft" style="font-size:10.5px;padding:3px 8px;"
+                                                onclick="showToast('Opening QuickStop profile…','green')">View</button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="ts">Eldoret Retail Hub</td>
+                                        <td>Eldoret</td>
+                                        <td>Susan Chepkoech</td>
+                                        <td class="tm">KES 356.7K</td>
+                                        <td class="tm">KES 400K</td>
+                                        <td>
+                                            <div class="pbar"><span style="width:25%"></span></div>
+                                        </td>
+                                        <td>28d</td>
+                                        <td style="color:var(--amber-dark);">12 days ago ⚠</td>
+                                        <td><span class="pill green">Active</span></td>
+                                        <td><button class="btn btn-soft" style="font-size:10.5px;padding:3px 8px;"
+                                                onclick="showToast('Opening Eldoret profile…','green')">View</button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="ts" style="color:var(--red-dark);">Greenview Wholesalers</td>
+                                        <td>Kisumu</td>
+                                        <td>Joseph Omari</td>
+                                        <td class="tm">KES 218K</td>
+                                        <td class="tm">KES 800K</td>
+                                        <td>
+                                            <div class="pbar danger"><span style="width:100%"></span></div>
+                                        </td>
+                                        <td style="color:var(--red-dark);">64d</td>
+                                        <td>18 days ago</td>
+                                        <td><span class="pill red">Blocked</span></td>
+                                        <td><button class="btn btn-danger" style="font-size:10.5px;padding:3px 8px;"
+                                                onclick="openModal('panel-customer-profile')">View</button></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="ts">Rift Valley Traders</td>
+                                        <td>Nakuru</td>
+                                        <td>Mary Wangui</td>
+                                        <td class="tm">KES 142.3K</td>
+                                        <td class="tm">KES 350K</td>
+                                        <td>
+                                            <div class="pbar"><span style="width:31%"></span></div>
+                                        </td>
+                                        <td>22d</td>
+                                        <td>5 days ago</td>
+                                        <td><span class="pill green">Active</span></td>
+                                        <td><button class="btn btn-soft" style="font-size:10.5px;padding:3px 8px;"
+                                                onclick="showToast('Opening Rift Valley profile…','green')">View</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ════════════════════════════════════════════
+     PAGE 5 — PRODUCT CATALOG
+════════════════════════════════════════════ -->
+                <section class="page" id="page-catalog">
+                    <div class="page-header">
+                        <div class="ph-left">
+                            <h2>Product Catalog</h2>
+                            <p>412 active SKUs · live stock levels from warehouse</p>
+                        </div>
+                        <div class="ph-actions"><button class="btn btn-primary" onclick="openModal('panel-new-order')">+
+                                Build order</button></div>
+                    </div>
+
+                    <div class="stabs">
+                        <button class="stab on">All categories</button>
+                        <button class="stab">Beverages</button>
+                        <button class="stab">Dairy</button>
+                        <button class="stab">Cooking</button>
+                        <button class="stab">Household</button>
+                    </div>
+
+                    <div class="grid g4">
+                        <div class="prod-card" onclick="openModal('panel-product-detail')">
+                            <div class="prod-thumb">🥤</div>
+                            <div class="prod-name">Coca-Cola 500ml ×24pk</div>
+                            <div class="prod-price">KES 1,800 · <span style="color:var(--red-dark);">142 in stock —
+                                    critical</span></div>
+                        </div>
+                        <div class="prod-card" onclick="showToast('Opening Brookside Milk detail…','green')">
+                            <div class="prod-thumb">🥛</div>
+                            <div class="prod-name">Brookside Milk 500ml</div>
+                            <div class="prod-price">KES 550 · 890 in stock</div>
+                        </div>
+                        <div class="prod-card" onclick="showToast('Opening Bidco Cooking Oil detail…','green')">
+                            <div class="prod-thumb">🛢️</div>
+                            <div class="prod-name">Bidco Cooking Oil 2L</div>
+                            <div class="prod-price">KES 420 · <span style="color:var(--amber-dark);">310 in stock —
+                                    low</span></div>
+                        </div>
+                        <div class="prod-card" onclick="showToast('Opening Tropikal Juice detail…','green')">
+                            <div class="prod-thumb">🧃</div>
+                            <div class="prod-name">Tropikal Juice 1L</div>
+                            <div class="prod-price">KES 835 · 600 in stock</div>
+                        </div>
+                        <div class="prod-card" onclick="showToast('Opening Sunlight Dish Soap detail…','green')">
+                            <div class="prod-thumb">🧴</div>
+                            <div class="prod-name">Sunlight Dish Soap 750ml</div>
+                            <div class="prod-price">KES 320 · 2,140 in stock</div>
+                        </div>
+                        <div class="prod-card" onclick="showToast('Opening Soko Sugar detail…','green')">
+                            <div class="prod-thumb">🍬</div>
+                            <div class="prod-name">Soko Sugar 400g</div>
+                            <div class="prod-price">KES 340 · 1,450 in stock</div>
+                        </div>
+                        <div class="prod-card" onclick="showToast('Opening Mumias Sugar detail…','green')">
+                            <div class="prod-thumb">🍚</div>
+                            <div class="prod-name">Mumias Sugar 1kg</div>
+                            <div class="prod-price">KES 720 · 2,800 in stock</div>
+                        </div>
+                        <div class="prod-card" onclick="showToast('Opening full catalog search…','green')"
+                            style="align-items:center;justify-content:center;color:var(--ink-faint);">
+                            <div class="prod-thumb">➕</div>
+                            <div class="prod-name">View all 412 SKUs</div>
+                            <div class="prod-price">Search & filter</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ════════════════════════════════════════════
+     PAGE 6 — DISPATCH TRACKING
+════════════════════════════════════════════ -->
+                <section class="page" id="page-dispatch">
+                    <div class="page-header">
+                        <div class="ph-left">
+                            <h2>Dispatch Tracking</h2>
+                            <p>Where your orders are, in real time</p>
+                        </div>
+                    </div>
+
+                    <div class="grid g4">
+                        <div class="kpi">
+                            <div class="k-lbl">Awaiting pick</div>
+                            <div class="k-val">3</div>
+                        </div>
+                        <div class="kpi accent">
+                            <div class="k-lbl">In transit</div>
+                            <div class="k-val">4</div>
+                        </div>
+                        <div class="kpi good">
+                            <div class="k-lbl">Delivered today</div>
+                            <div class="k-val">2</div>
+                        </div>
+                        <div class="kpi warn">
+                            <div class="k-lbl">Delayed</div>
+                            <div class="k-val">1</div>
+                            <div class="k-sub dn">Route NRB-03 +18min</div>
+                        </div>
+                    </div>
+
+                    <div class="card mt">
+                        <div class="tw card-pad">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Order #</th>
+                                        <th>Customer</th>
+                                        <th>Stage</th>
+                                        <th>Driver</th>
+                                        <th>ETA</th>
+                                        <th>Progress</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="tm">ORD-2026-1934</td>
+                                        <td class="ts">Naivas Westgate</td>
+                                        <td><span class="pill blue">Awaiting pick</span></td>
+                                        <td>—</td>
+                                        <td>Today, 3pm</td>
+                                        <td>
+                                            <div class="pbar"><span style="width:20%"></span></div>
+                                        </td>
+                                        <td><button class="btn btn-soft" style="font-size:10.5px;padding:3px 8px;"
+                                                onclick="openModal('panel-order-detail')">View</button></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="tm">ORD-2026-1936</td>
+                                        <td class="ts">QuickStop Nakuru CBD</td>
+                                        <td><span class="pill teal">In transit</span></td>
+                                        <td>Dennis Kiprop</td>
+                                        <td>12:40pm</td>
+                                        <td>
+                                            <div class="pbar"><span style="width:60%"></span></div>
+                                        </td>
+                                        <td><button class="btn btn-soft" style="font-size:10.5px;padding:3px 8px;"
+                                                onclick="showToast('Live tracking opened.','blue')">Track</button></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="tm">ORD-2026-1928</td>
+                                        <td class="ts">Eldoret Retail Hub</td>
+                                        <td><span class="pill amber">Delayed</span></td>
+                                        <td>Esther Achieng</td>
+                                        <td>1:15pm (+18min)</td>
+                                        <td>
+                                            <div class="pbar warn"><span style="width:43%"></span></div>
+                                        </td>
+                                        <td><button class="btn btn-amber" style="font-size:10.5px;padding:3px 8px;"
+                                                onclick="showToast('Customer notified of slight delay.','amber')">Notify
+                                                customer</button></td>
+                                    </tr>
+                                    <tr style="opacity:.7;">
+                                        <td class="tm">ORD-2026-1902</td>
+                                        <td class="ts">Naivas Westgate</td>
+                                        <td><span class="pill green">Delivered</span></td>
+                                        <td>Peter Mwangi</td>
+                                        <td>Delivered 9:02am</td>
+                                        <td>
+                                            <div class="pbar good"><span style="width:100%"></span></div>
+                                        </td>
+                                        <td><button class="btn btn-ghost" style="font-size:10.5px;padding:3px 8px;"
+                                                onclick="showToast('Delivery confirmation opened.','green')">View
+                                                POD</button></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ════════════════════════════════════════════
+     PAGE 7 — CREDIT REQUESTS
+════════════════════════════════════════════ -->
+                <section class="page" id="page-credit">
+                    <div class="page-header">
+                        <div class="ph-left">
+                            <h2>Credit Requests</h2>
+                            <p>Track and submit credit limit increase requests for your accounts</p>
+                        </div>
+                        <div class="ph-actions"><button class="btn btn-primary"
+                                onclick="openModal('panel-credit-request')">+ New request</button></div>
+                    </div>
+
+                    <div class="card">
+                        <div class="ch">
+                            <h3>Pending & recent requests</h3>
+                        </div>
+                        <div class="tw card-pad">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Customer</th>
+                                        <th>Current limit</th>
+                                        <th>Requested</th>
+                                        <th>Submitted</th>
+                                        <th>Status</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="ts">Naivas Westgate</td>
+                                        <td class="tm">KES 2,000,000</td>
+                                        <td class="tm">KES 3,500,000</td>
+                                        <td>3 days ago</td>
+                                        <td><span class="pill amber">CFO recommended — awaiting Director</span></td>
+                                        <td><button class="btn btn-soft" style="font-size:10.5px;padding:3px 8px;"
+                                                onclick="showToast('Follow-up reminder sent.','blue')">Follow
+                                                up</button></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="ts">Rift Valley Traders</td>
+                                        <td class="tm">KES 350,000</td>
+                                        <td class="tm">KES 500,000</td>
+                                        <td>2 weeks ago</td>
+                                        <td><span class="pill green">Approved ✓</span></td>
+                                        <td><button class="btn btn-ghost" style="font-size:10.5px;padding:3px 8px;"
+                                                onclick="showToast('Opening approval record…','green')">View</button>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="ts">QuickStop Nakuru CBD</td>
+                                        <td class="tm">KES 400,000</td>
+                                        <td class="tm">KES 500,000</td>
+                                        <td>1 month ago</td>
+                                        <td><span class="pill green">Approved ✓</span></td>
+                                        <td><button class="btn btn-ghost" style="font-size:10.5px;padding:3px 8px;"
+                                                onclick="showToast('Opening approval record…','green')">View</button>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ════════════════════════════════════════════
+     PAGE 8 — PERFORMANCE
+════════════════════════════════════════════ -->
+                <section class="page" id="page-performance">
+                    <div class="page-header">
+                        <div class="ph-left">
+                            <h2>Performance</h2>
+                            <p>June 2026 · target tracking, commission, team leaderboard</p>
+                        </div>
+                        <div class="ph-actions"><button class="btn btn-primary"
+                                onclick="openModal('panel-commission')">💰 Commission breakdown</button></div>
+                    </div>
+
+                    <div class="grid g4">
+                        <div class="kpi accent">
+                            <div class="k-lbl">Monthly target</div>
+                            <div class="k-val">KES 5.5M</div>
+                            <div class="k-sub nt">87% achieved</div>
+                        </div>
+                        <div class="kpi">
+                            <div class="k-lbl">Sales MTD</div>
+                            <div class="k-val">KES 4.79M</div>
+                            <div class="k-sub up">▲ 18% vs May</div>
+                        </div>
+                        <div class="kpi warn">
+                            <div class="k-lbl">Gap to target</div>
+                            <div class="k-val">KES 710K</div>
+                            <div class="k-sub dn">1 day left</div>
+                        </div>
+                        <div class="kpi good">
+                            <div class="k-lbl">Commission MTD</div>
+                            <div class="k-val">KES 119,750</div>
+                        </div>
+                    </div>
+
+                    <div class="card mt">
+                        <div class="ch">
+                            <h3>Target progress</h3>
+                        </div>
+                        <div class="card-pad">
+                            <div style="display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:6px;">
+                                <span>KES 4,790,000 of KES 5,500,000</span><span
+                                    style="font-weight:700;color:var(--brand);">87%</span></div>
+                            <div class="pbar" style="height:10px;"><span style="width:87%"></span></div>
+                        </div>
+                    </div>
+
+                    <div class="grid g-7-5 mt">
+                        <div class="card">
+                            <div class="ch">
+                                <h3>Sales trend vs target — 6 months</h3>
+                            </div>
+                            <div class="cb"><canvas id="chTargetTrend" height="220"></canvas></div>
+                        </div>
+                        <div class="card">
+                            <div class="ch">
+                                <h3>Team leaderboard — June</h3>
+                            </div>
+                            <div class="card-pad">
+                                <div class="leaderboard-row">
+                                    <div class="lb-rank gold">1</div>
+                                    <div style="flex:1;">
+                                        <div style="font-weight:700;font-size:12.5px;">Faith Chebet</div>
+                                        <div style="font-size:11px;color:var(--ink-faint);">KES 5.94M · 108% of target
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="leaderboard-row"
+                                    style="background:var(--brand-soft);border-radius:8px;padding:10px 8px;">
+                                    <div class="lb-rank silver">2</div>
+                                    <div style="flex:1;">
+                                        <div style="font-weight:700;font-size:12.5px;">Brian Otieno (you)</div>
+                                        <div style="font-size:11px;color:var(--ink-faint);">KES 4.79M · 87% of target
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="leaderboard-row">
+                                    <div class="lb-rank bronze">3</div>
+                                    <div style="flex:1;">
+                                        <div style="font-weight:700;font-size:12.5px;">Daniel Mutiso</div>
+                                        <div style="font-size:11px;color:var(--ink-faint);">KES 4.21M · 81% of target
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="leaderboard-row">
+                                    <div class="lb-rank">4</div>
+                                    <div style="flex:1;">
+                                        <div style="font-weight:700;font-size:12.5px;">Lucy Wanjiru</div>
+                                        <div style="font-size:11px;color:var(--ink-faint);">KES 3.02M · 68% of target
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ════════════════════════════════════════════
+     PAGE 9 — VISITS & CALENDAR
+════════════════════════════════════════════ -->
+                <section class="page" id="page-visits">
+                    <div class="page-header">
+                        <div class="ph-left">
+                            <h2>Visits & Calendar</h2>
+                            <p>Schedule, log and track customer visits</p>
+                        </div>
+                        <div class="ph-actions"><button class="btn btn-ghost" onclick="openModal('panel-schedule')">🔁
+                                Set recurring visit</button><button class="btn btn-primary"
+                                onclick="openModal('panel-log-visit')">+ Log visit</button></div>
+                    </div>
+
+                    <div class="grid g4">
+                        <div class="kpi accent">
+                            <div class="k-lbl">Visits this month</div>
+                            <div class="k-val">19</div>
+                        </div>
+                        <div class="kpi">
+                            <div class="k-lbl">Scheduled this week</div>
+                            <div class="k-val">4</div>
+                        </div>
+                        <div class="kpi warn">
+                            <div class="k-lbl">Overdue check-ins</div>
+                            <div class="k-val">1</div>
+                            <div class="k-sub dn">Eldoret — 12 days</div>
+                        </div>
+                        <div class="kpi">
+                            <div class="k-lbl">Avg visit cadence</div>
+                            <div class="k-val">9 days</div>
+                        </div>
+                    </div>
+
+                    <div class="card mt">
+                        <div class="ch">
+                            <h3>Visit history</h3>
+                        </div>
+                        <div class="tw card-pad">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Customer</th>
+                                        <th>Purpose</th>
+                                        <th>Outcome</th>
+                                        <th>Follow-up</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td class="tm">Jun 29</td>
+                                        <td class="ts">Eldoret Retail Hub</td>
+                                        <td>Reorder discussion</td>
+                                        <td>Interested in juice range expansion</td>
+                                        <td><span class="pill amber">1 week</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="tm">Jun 27</td>
+                                        <td class="ts">Naivas Westgate</td>
+                                        <td>Relationship check-in</td>
+                                        <td>Positive, discussed credit increase</td>
+                                        <td><span class="pill grey">None</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="tm">Jun 24</td>
+                                        <td class="ts">QuickStop Nakuru CBD</td>
+                                        <td>Payment follow-up</td>
+                                        <td>Payment confirmed same day</td>
+                                        <td><span class="pill grey">None</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td class="tm">Jun 20</td>
+                                        <td class="ts">Rift Valley Traders</td>
+                                        <td>New product pitch</td>
+                                        <td>Added Sunlight Dish Soap to next order</td>
+                                        <td><span class="pill grey">None</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ════════════════════════════════════════════
+     PAGE 10 — REPORTS
+════════════════════════════════════════════ -->
+                <section class="page" id="page-reports">
+                    <div class="page-header">
+                        <div class="ph-left">
+                            <h2>Reports</h2>
+                            <p>Export your sales, customer and commission data</p>
+                        </div>
+                    </div>
+                    <div class="qa-grid">
+                        <div class="qa-item" onclick="openModal('panel-export')">
+                            <div class="qi-icon">📦</div>
+                            <div class="qi-label">My orders</div>
+                            <div class="qi-sub">Excel export</div>
+                        </div>
+                        <div class="qa-item" onclick="openModal('panel-export')">
+                            <div class="qi-icon">🏬</div>
+                            <div class="qi-label">Customer list</div>
+                            <div class="qi-sub">Excel export</div>
+                        </div>
+                        <div class="qa-item" onclick="openModal('panel-export')">
+                            <div class="qi-icon">💰</div>
+                            <div class="qi-label">Commission statement</div>
+                            <div class="qi-sub">PDF export</div>
+                        </div>
+                        <div class="qa-item" onclick="openModal('panel-export')">
+                            <div class="qi-icon">📍</div>
+                            <div class="qi-label">Visit log</div>
+                            <div class="qi-sub">PDF export</div>
+                        </div>
+                        <div class="qa-item" onclick="openModal('panel-export')">
+                            <div class="qi-icon">🎯</div>
+                            <div class="qi-label">Target report</div>
+                            <div class="qi-sub">PDF export</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ════════════════════════════════════════════
+     PAGE 11 — SETTINGS
+════════════════════════════════════════════ -->
+                <section class="page" id="page-settings">
+                    <div class="page-header">
+                        <div class="ph-left">
+                            <h2>Settings</h2>
+                            <p>Notification preferences and defaults</p>
+                        </div>
+                        <div class="ph-actions"><button class="btn btn-primary"
+                                onclick="showToast('Settings saved successfully.','green')">Save changes</button></div>
+                    </div>
+                    <div class="grid g-6-6">
+                        <div class="card">
+                            <div class="ch">
+                                <h3>Notifications</h3>
+                            </div>
+                            <div class="card-pad">
+                                <div class="form-row"><label>Alert me when</label>
+                                    <div
+                                        style="display:flex;flex-direction:column;gap:7px;margin-top:4px;font-size:12.5px;">
+                                        <label
+                                            style="display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-weight:500;"><input
+                                                type="checkbox" checked> An order is blocked for credit</label>
+                                        <label
+                                            style="display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-weight:500;"><input
+                                                type="checkbox" checked> An order is dispatched or delivered</label>
+                                        <label
+                                            style="display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-weight:500;"><input
+                                                type="checkbox" checked> A credit request is approved/rejected</label>
+                                        <label
+                                            style="display:flex;gap:8px;align-items:center;text-transform:none;letter-spacing:0;font-weight:500;"><input
+                                                type="checkbox"> A visit is overdue</label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card">
+                            <div class="ch">
+                                <h3>Order defaults</h3>
+                            </div>
+                            <div class="card-pad">
+                                <div class="form-row"><label>Default payment terms</label><select>
+                                        <option>Net 30</option>
+                                        <option>Net 45</option>
+                                    </select></div>
+                                <div class="form-row"><label>Warn me if order exceeds credit by (%)</label><input
+                                        type="number" value="90"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <script>
+        const pages = {
+            overview: 'Sales Overview', intelligence: 'Sales Intelligence', orders: 'My Orders', customers: 'Customers',
+            catalog: 'Product Catalog', dispatch: 'Dispatch Tracking', credit: 'Credit Requests',
+            performance: 'Performance', visits: 'Visits & Calendar', reports: 'Reports', settings: 'Settings'
+        };
+        function nav(key, btn) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.sb-item').forEach(b => b.classList.remove('active'));
+            document.getElementById('page-' + key).classList.add('active');
+            if (btn) btn.classList.add('active');
+            document.getElementById('breadcrumb').textContent = pages[key] || key;
+            document.getElementById('pageTitle').textContent = pages[key] || key;
+        }
+        function openModal(id) {
+            const overlay = document.getElementById(id);
+            const inner = overlay.querySelector('.modal');
+            let w = 480;
+            if (inner.classList.contains('wide')) w = 680;
+            if (inner.classList.contains('narrow')) w = 400;
+            overlay.style.width = w + 'px';
+            overlay.classList.add('open');
+            if (window.innerWidth > 900) document.querySelector('.app').style.marginRight = w + 'px';
+        }
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('open');
+            document.querySelector('.app').style.marginRight = '0px';
+        }
+        window.addEventListener('resize', () => {
+            const openOverlay = document.querySelector('.modal-overlay.open');
+            if (!openOverlay) return;
+            if (window.innerWidth <= 900) document.querySelector('.app').style.marginRight = '0px';
+            else document.querySelector('.app').style.marginRight = openOverlay.style.width;
+        });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') document.querySelectorAll('.modal-overlay.open').forEach(o => { o.classList.remove('open'); document.querySelector('.app').style.marginRight = '0px'; }); });
+        function openIntelModal(title, body, action) {
+            document.getElementById('intelModalTitle').textContent = title;
+            document.getElementById('intelModalBody').innerHTML = body;
+            document.getElementById('intelModalAction').textContent = action || 'Take action';
+            openModal('panel-intel');
+        }
+        function showToast(msg, type = 'green') {
+            const icons = { green: '✓', red: '✕', amber: '⚠', blue: 'ℹ' };
+            const t = document.createElement('div');
+            t.className = 'toast ' + (type || 'green');
+            t.innerHTML = `<div class="t-icon">${icons[type] || '✓'}</div><span>${msg}</span>`;
+            document.getElementById('toastContainer').appendChild(t);
+            setTimeout(() => t.style.opacity = '0', 2800);
+            setTimeout(() => t.remove(), 3200);
+        }
+        function toggleNotif() { document.getElementById('notifPanel').classList.toggle('open'); }
+        function closeNotif() { document.getElementById('notifPanel').classList.remove('open'); }
+        document.addEventListener('click', e => {
+            if (!e.target.closest('.tb-action') && !e.target.closest('.notif-panel')) closeNotif();
+        });
+        function filterDigest(type, btn) {
+            document.querySelectorAll('#page-intelligence .stab').forEach(b => b.classList.remove('on'));
+            btn.classList.add('on');
+            document.querySelectorAll('.digest-card').forEach(c => {
+                c.style.display = (type === 'all' || c.dataset.type === type) ? 'block' : 'none';
+            });
+        }
+        function filterOrders(bucket, btn) {
+            document.querySelectorAll('#page-orders .stab').forEach(b => b.classList.remove('on'));
+            btn.classList.add('on');
+            document.querySelectorAll('#page-orders tbody tr').forEach(r => {
+                r.style.display = (bucket === 'all' || r.dataset.b === bucket) ? '' : 'none';
+            });
+        }
+        function tick() {
+            const d = new Date();
+            const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const str = days[d.getDay()] + ', ' + d.getDate() + ' ' + months[d.getMonth()] + ' ' + d.getFullYear() + ' · ' + String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+            document.getElementById('tbDate').textContent = str;
+            document.getElementById('sbTime').textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+        }
+        tick(); setInterval(tick, 30000);
+
+        const gc = { color: '#E4DBD0' };
+        const gf = { family: 'Inter', size: 11 };
+        Chart.defaults.color = '#5C4E40';
+        Chart.defaults.font.family = 'Inter';
+
+        new Chart(document.getElementById('chSalesTrend'), {
+            type: 'line', data: {
+                labels: ['W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7', 'W8'],
+                datasets: [
+                    { label: 'Actual (KES M)', data: [0.9, 1.05, 1.1, 0.95, 1.15, 1.2, 1.25, 1.19], borderColor: '#C2540C', backgroundColor: 'rgba(194,84,12,.08)', fill: true, tension: .35, pointRadius: 3, pointBackgroundColor: '#C2540C' },
+                    { label: 'Target pace', data: [0.92, 1.1, 1.15, 1.15, 1.25, 1.25, 1.3, 1.3], borderColor: '#8B978E', borderDash: [5, 4], pointRadius: 0, tension: .35 }
+                ]
+            }, options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } }, scales: { y: { grid: gc, ticks: { font: gf, callback: v => v + 'M' } }, x: { grid: { display: false }, ticks: { font: gf } } } }
+        });
+
+        new Chart(document.getElementById('chCustomerSplit'), {
+            type: 'doughnut', data: {
+                labels: ['Naivas Westgate', 'QuickStop Nakuru', 'Eldoret Retail Hub', 'Greenview', 'Rift Valley Traders'],
+                datasets: [{ data: [2.91, 1.88, 0.36, 0.22, 0.14], backgroundColor: ['#C2540C', '#DB7328', '#F2A65A', '#B03B24', '#E4C9AC'], borderWidth: 0 }]
+            }, options: { responsive: true, cutout: '60%', plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } } }
+        });
+
+        new Chart(document.getElementById('chTargetTrend'), {
+            type: 'bar', data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [
+                    { label: 'Achieved (KES M)', data: [4.1, 4.6, 4.9, 4.4, 5.2, 4.79], backgroundColor: '#C2540C', borderRadius: 6 },
+                    { label: 'Target (KES M)', data: [5.0, 5.0, 5.2, 5.2, 5.5, 5.5], backgroundColor: '#E4DBD0', borderRadius: 6 }
+                ]
+            }, options: { responsive: true, plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } } }, scales: { y: { grid: gc, ticks: { callback: v => v + 'M', font: gf } }, x: { grid: { display: false }, ticks: { font: gf } } } }
+        });
+
+        new Chart(document.getElementById('chCustomerHistory'), {
+            type: 'line', data: {
+                labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                datasets: [{ label: 'Revenue (KES M)', data: [2.1, 2.3, 2.5, 2.4, 2.6, 2.91], borderColor: '#C2540C', backgroundColor: 'rgba(194,84,12,.08)', fill: true, tension: .35, pointRadius: 3 }]
+            }, options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { grid: gc, ticks: { callback: v => v + 'M', font: gf } }, x: { grid: { display: false }, ticks: { font: gf } } } }
+        });
+    </script>
+</body>
+
+</html>
